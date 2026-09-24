@@ -1,7 +1,7 @@
 {
-  "wasmSize": 511580,
-  "wasmSizeKB": 499,
-  "gzipSize": 200982,
+  "wasmSize": 512328,
+  "wasmSizeKB": 500,
+  "gzipSize": 201407,
   "gzipKB": 196,
   "assets": {
     "bach.js": {
@@ -17,20 +17,20 @@
       "gzipKB": 2
     },
     "bach.wasm": {
-      "size": 511580,
-      "sizeKB": 499,
-      "gzipSize": 200982,
+      "size": 512328,
+      "sizeKB": 500,
+      "gzipSize": 201407,
       "gzipKB": 196
     }
   },
   "total": {
-    "size": 538564,
-    "sizeKB": 525,
-    "gzipSize": 208775,
-    "gzipKB": 203
+    "size": 539312,
+    "sizeKB": 526,
+    "gzipSize": 209200,
+    "gzipKB": 204
   },
-  "md5": "a2416fa68a20f3d02d5e80577992a223",
-  "engineVersion": "0.5.0",
-  "engineCommit": "817f29e",
-  "updatedAt": "2026-09-08T14:28:37Z"
+  "md5": "674ce8fd3c5ed346282c71e2209399c1",
+  "engineVersion": "0.5.1",
+  "engineCommit": "6514300",
+  "updatedAt": "2026-09-24T00:24:53Z"
 }
