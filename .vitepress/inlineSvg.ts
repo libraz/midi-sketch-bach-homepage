@@ -118,7 +118,8 @@ export function inlineSvgPlugin(md: MarkdownRenderer): void {
     }
 
     const scope = env as InlineSvgEnv
-    const counts = (scope.__inlineSvgCounts ??= new Map<string, number>())
+    scope.__inlineSvgCounts ??= new Map<string, number>()
+    const counts = scope.__inlineSvgCounts
     const base = name.replace(/\.svg$/, '')
     const seen = (counts.get(base) ?? 0) + 1
     counts.set(base, seen)
