@@ -61,7 +61,7 @@ function scrollToSelected() {
 watch(
   () => [props.activeCategory, props.selectedForm],
   () => {
-    nextTick(() => scrollToSelected())
+    nextTick().then(() => scrollToSelected())
   },
 )
 

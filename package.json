@@ -18,18 +18,18 @@
     "copy:wasm": "./scripts/copy-wasm.sh"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.14",
+    "@biomejs/biome": "^2.6.3",
     "@types/markdown-it": "14.1.2",
-    "@types/node": "^26.6.2",
+    "@types/node": "^26.6.5",
     "markdown-it": "^14.3.0",
     "markdown-it-cjk-friendly": "^3.0.0",
     "typescript": "^6.0.3",
     "vitepress": "^1.6.4",
-    "vue": "^3.5.43",
-    "vue-tsc": "^3.3.11"
+    "vue": "^3.5.44",
+    "vue-tsc": "^3.3.13"
   },
   "dependencies": {
-    "smplr": "^1.0.0",
+    "smplr": "^1.1.0",
     "vexflow": "^5.0.0"
   }
 }
