@@ -87,6 +87,11 @@ export type KeyId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 export type KeyName = 'C' | 'C#' | 'D' | 'Eb' | 'E' | 'F' | 'F#' | 'G' | 'Ab' | 'A' | 'Bb' | 'B';
 export type CharacterName = 'severe' | 'playful' | 'noble' | 'restless';
 export type CharacterId = 0 | 1 | 2 | 3;
+/**
+ * Instrument names as enumerated by getInstruments(). 'guitar' is reserved: no
+ * form accepts it. Accepted per form: organ forms 'organ', cello_prelude
+ * 'cello', chaconne 'violin', goldberg_variations 'harpsichord' or 'piano'.
+ */
 export type InstrumentName = 'organ' | 'harpsichord' | 'piano' | 'violin' | 'cello' | 'guitar';
 export type InstrumentId = 0 | 1 | 2 | 3 | 4 | 5;
 export type DurationScaleName = 'short' | 'medium' | 'long' | 'full';
@@ -105,7 +110,7 @@ export interface BachConfig {
     seed?: number;
     /** Subject character ID (0-3) or name string. */
     character?: CharacterId | CharacterName;
-    /** Instrument type ID (0-5) or name string. */
+    /** Instrument type ID (0-5) or name string; must be one the form accepts. */
     instrument?: InstrumentId | InstrumentName;
     /** Duration scale ID (0-3) or name string ("short", "medium", "long", "full"). */
     scale?: DurationScaleId | DurationScaleName;
@@ -197,7 +202,10 @@ export interface DiagnosticData {
  *
  * Counted before the validator decides how to route a finding, so a rule that
  * never produced a failure is still visible. `total - gated - exempted` is the
- * number of findings recorded as informational.
+ * number of findings recorded as informational. The counts describe
+ * per-finding routing only: the counterpoint budget fails a piece through a
+ * separate rule-level entry in `validation.failures` (no span) and leaves these
+ * counts unchanged.
  */
 export interface CounterpointObservation {
     /** Stable rule token, e.g. "parallel_fifth". */
@@ -210,9 +218,9 @@ export interface CounterpointObservation {
     geometry: 'linear' | 'vertical' | 'unclassified';
     /** Times the rule matched, before any routing decision. */
     total: number;
-    /** Findings routed to validation failures. */
+    /** Individual findings routed to validation failures. */
     gated: number;
-    /** Findings suppressed because every operand is an immutable input. */
+    /** Findings suppressed at Generation scope because every operand is an immutable input. */
     exempted: number;
 }
 /** generated.v1 document from a successful generation. */
