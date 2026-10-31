@@ -42,7 +42,7 @@ Inside a declared secondary-dominant region (chapter 5), chromatic motion is the
 :::
 
 ::: info Where is the diminished seventh?
-MIDI records semitone distance, not letter spelling. A diminished seventh (9 semitones — G♯ up to F in A minor) therefore cannot be distinguished from a major sixth by this data, so `diminished_melodic` cannot and does not flag that spelling. The validator treats 6- and 11-semitone melodic spans conservatively in its melodic rules; a semitone count alone does not determine one written interval, and chromatic context can change the musical interpretation. For the 3-semitone A2/m3 cases, the engine uses the key: it flags the leap when the endpoints occupy *adjacent scale degrees* and treats a span touching a foreign note conservatively. Secondary-dominant regions remain exempt.
+MIDI records semitone distance, not letter spelling. A diminished seventh (9 semitones — G♯ up to F in A minor) therefore cannot be distinguished from a major sixth by this data, so `diminished_melodic` cannot and does not flag that spelling. The validator treats 6- and 11-semitone melodic spans conservatively in its melodic rules; a semitone count alone does not determine one written interval, and chromatic context can change the musical interpretation. For the 3-semitone A2/m3 cases, the engine reads the key in the direction of travel: in minor, the raised sixth and seventh count as scale notes on the way up, the natural sixth and seventh on the way down, and the raised seventh also whenever dominant harmony is sounding. A 3-semitone leap with either end outside that reading is flagged. Secondary-dominant regions remain exempt.
 :::
 
 Bach shows what that scope leaves open. The C♯ minor fugue's subject leaps a *written* diminished fourth — four semitones, the same equal-tempered semitone span as a major third — and handles it with the care the rule is really about:
@@ -69,10 +69,11 @@ The opening subject of Bach's "Little" Fugue in G minor (BWV 578) shows a compac
 
 ## The leading tone's obligation
 
-The seventh [scale degree](/docs/music-primer#scale-degrees) — one semitone below the tonic — is called the **leading tone** because it leads. Once a voice sounds it in a dominant context, the listener expects the tonic next. Material can mark a note as a leading tone, and the validator holds the voice to the promise:
+The seventh [scale degree](/docs/music-primer#scale-degrees) — one semitone below the tonic — is called the **leading tone** because it leads. Once a voice sounds it over dominant harmony (the [V chord](/docs/music-primer#cadence), built on the fifth degree), the listener expects the tonic next. The engine reads that context from its harmonic plan: the seventh degree under V, V7 or vii° (chapter 5 introduces the symbols), or the borrowed leading tone of an applied dominant, must rise to its resolution in the same voice by at most two semitones:
 
 <CounterpointStaff example="leadingTone" locale="en" />
 
+This is stricter than Bach. In his four-part writing an inner voice often drops from the leading tone to the fifth of the tonic chord, so that the final chord has all three notes; the engine asks every voice to resolve upward.
 ## Range integrity
 
 Each voice also declares a playable range in its texture plan (soprano, alto, tenor, bass — or manual and pedal compass for organ writing). Any note outside the inclusive MIDI bounds fails `voice_range_integrity`. This is less a stylistic rule than a physical one; it pairs with the instrument-specific ranges described in [Instruments](/docs/physical-models).
@@ -83,11 +84,11 @@ Each voice also declares a playable range in its texture plan (soprano, alto, te
 
 | Rule | FailKind | Check |
 |------|----------|-------|
-| `augmented_melodic` | MusicalFail | Flags 6-semitone leaps, and 3-semitone leaps whose endpoints sit on adjacent scale degrees or off the scale (the augmented second; spelling reconstructed from the key). Exempt in secondary-dominant regions. |
-| `diminished_melodic` | MusicalFail | Conservatively flags 6- and 11-semitone melodic spans (possible spellings include A4/d5 and M7/d8). The 9-semitone diminished seventh/major sixth span is indistinguishable in MIDI and is not flagged. Exempt in secondary-dominant regions. |
-| `tritone_melodic` | MusicalFail | No direct 6-semitone leaps. Exempt in secondary-dominant regions. |
+| `augmented_melodic` | MusicalFail | Flags 6-semitone leaps, and 3-semitone leaps with either end outside the key's scale as read for the direction of motion (the augmented second). Exempt in secondary-dominant regions and on committed cadence-cell notes. |
+| `diminished_melodic` | MusicalFail | Conservatively flags 6- and 11-semitone melodic spans (possible spellings include A4/d5 and M7/d8). The 9-semitone diminished seventh/major sixth span is indistinguishable in MIDI and is not flagged. Same exemptions. |
+| `tritone_melodic` | MusicalFail | No direct 6-semitone leaps. A tritone therefore trips this rule, `augmented_melodic` and `diminished_melodic` together. Same exemptions. |
 | `consecutive_leaps` | MusicalFail | No two consecutive leaps of a fifth or more, regardless of direction. Cadence-cell notes exempt. |
-| `leading_tone_resolution` | MusicalFail | A note marked as a leading tone must step up to the tonic pitch class in the same voice's next note. |
+| `leading_tone_resolution` | MusicalFail | A leading tone in a dominant context from the harmonic plan (V, V7, vii°, or an applied dominant's local leading tone) must rise by at most two semitones to its resolution pitch class in the same voice's next note. |
 | `voice_range_integrity` | MusicalFail | Every note stays inside its voice's declared `[lo, hi]` MIDI range. |
 
 Continue with [Chapter 5 — Tonal Grammar](/docs/counterpoint/tonality).

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 366" width="960" height="366" role="img" aria-labelledby="ttl dsc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 402" width="960" height="402" role="img" aria-labelledby="ttl dsc">
   <title id="ttl">1 回のセッションの形</title>
-  <desc id="dsc">上段は順に呼ぶ 3 つの呼び出しです。await init、new BachGenerator、そして設定を渡す generator.generate。その結果は getMidi・getEvents・getGenerated・getProvenance・getDiagnostic・getInfo の 6 つのアクセサから、順序を問わず何度でも読めます。最後に generator.destroy が、そのインスタンスが確保した WASM メモリを解放します。</desc>
+  <desc id="dsc">上段は順に呼ぶ 3 つの呼び出しです。await init、new BachGenerator、そして設定を渡す generator.generate。その結果は getMidi・getEvents・getGenerated・getProvenance・getDiagnostic・getInfo の 6 つのアクセサから、順序を問わず何度でも読めます。generate が例外を投げた場合、結果を読む 4 つのゲッターも例外を投げ、getDiagnostic には規則単位の詳細が、getInfo にはシードと bpm が残ります。最後に generator.destroy が、そのインスタンスが確保した WASM メモリを解放します。</desc>
 
   <style>
     .bg    { fill:#f7f5f1 }
@@ -43,7 +43,7 @@
     </marker>
   </defs>
 
-  <rect class="bg" x="0" y="0" width="960" height="366" rx="12"/>
+  <rect class="bg" x="0" y="0" width="960" height="402" rx="12"/>
 
   <rect class="card" x="65" y="56" width="250" height="64" rx="6"/>
   <text class="mono" x="77" y="78">await init()</text>
@@ -105,6 +105,13 @@
   <text class="mono" x="362" y="286">generator.destroy()</text>
   <text class="s" x="362" y="303">確保した WASM メモリを解放する</text>
 
-  <path class="seam" d="M 24 330 H 936"/>
-  <text class="s" x="480" y="350" text-anchor="middle">1 つのインスタンスで何度でも生成できる。呼ぶたびに前の結果が置き換わる。destroy() を忘れると漏れるのは JavaScript ではなく WASM のメモリ。</text>
+  <path class="warn" d="M 860 244 V 266"/>
+  <rect class="warn" x="640" y="266" width="296" height="80" rx="6"/>
+  <text class="h warnt" x="652" y="286">generate() が例外を投げたとき</text>
+  <text class="s" x="652" y="304">次の成功まで、結果の 4 ゲッターは例外を投げる。</text>
+  <text class="s" x="652" y="318">getDiagnostic() に規則単位の詳細が残り、</text>
+  <text class="s" x="652" y="332">getInfo() は seedUsed と bpm だけ返す</text>
+
+  <path class="seam" d="M 24 366 H 936"/>
+  <text class="s" x="480" y="386" text-anchor="middle">1 つのインスタンスで何度でも生成できる。呼ぶたびに前の結果が置き換わる。destroy() を忘れると漏れるのは JavaScript ではなく WASM のメモリ。</text>
 </svg>

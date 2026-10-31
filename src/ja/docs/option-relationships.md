@@ -22,7 +22,7 @@ MIDI Sketch Bach の設定オプションは特定の方法で相互に作用し
 ![声部レーンで見る 3 つの形式。フーガのずれた 3 つの提示、チェロ前奏曲の 1 本の線、変奏・中声・グラウンドの 3 レーンを持つシャコンヌ](/images/form-texture-ja.svg)
 
 ::: warning `numVoices` は廃止されました
-声部数オプションは存在しません — テクスチュアを選ぶには形式を選びます（[楽曲形式](/ja/docs/forms)の表を参照）。後方互換のため `num_voices`/`numVoices` の指定は受理されますが無視されます。エラーにはならず、効果もありません。
+声部数オプションは存在しません。テクスチュアは形式で選びます（[楽曲形式](/ja/docs/forms)の表を参照）。JavaScript では `numVoices` は `BachConfig` のフィールドではなく、ラッパーがエラーなしに捨てます。`num_voices` を知っているのは C API に直接渡す JSON だけです。0〜255 の整数を受け付けて値を無視し、それ以外の未知のキーは `Unknown configuration field` で拒否します。
 :::
 
 ### 既定の連鎖
@@ -42,10 +42,10 @@ generator.generate({ form: 'fugue', key: 2, isMinor: true })
 //   bpm: 100,             ← 既定
 //   seed: 0,              ← ランダム（解決済みシードは getInfo().seedUsed）
 //   character: 'severe',  ← 既定
-//   scale: 'short',       ← 既定（≒ 基準長）
+//   scale: 'short',       ← 既定（基準長の 1 倍）
 // }
-// 声部数（3）、拍子（4/4）、基準長（42小節）は形式から決まります。
-// 4小節刻みにスナップされ、既定の出力は44小節になります。
+// 声部数（3）、拍子（4/4）、基準長（44小節）は形式から決まります。
+// scale: 'short'（1倍）なので、出力は44小節になります。
 ```
 
 明示的に設定したフィールドは既定を上書きします。
@@ -82,30 +82,50 @@ generator.generate({
 
 ## scale と targetBars
 
-`scale` と `targetBars` はどちらも出力の長さを設定します。`scale` は形式の基準長に対する倍率です。`targetBars: 0` は `scale` を使い、正の `targetBars` は明示的な上書きです。`targetBars` の指定値は `0`〜`128` を推奨します。API は `65535` までの整数を受け付けますが、上限付近の大きな値は小節数を揃える計算で桁あふれし、形式の最小長に戻ることがあります。
+`scale` と `targetBars` はどちらも出力の長さを設定します。`scale` は形式の基準長に掛ける倍率で、`targetBars` は小節数を直接指定します。`1`〜`65535` の `targetBars` は `scale` を上書きし、`0` なら `scale` に任せます。65535 を超える値、負の値、小数は例外になります。
 
 ![基準長に scale を掛け、形式の小節グリッドに丸め、範囲に収める。targetBars は素の目標値の段階で入り、丸めと範囲制限は同じく通る](/images/length-resolution-ja.svg)
 
 | 設定 | 動作 |
 |------|------|
-| `scale` のみ | 長さ = 形式の基準長 × スケール倍率 |
+| `scale` のみ | 基準長 × スケール倍率を、丸めて範囲に収める |
 | `targetBars: 0` | `scale` を使う（0 は明示的な上書きなしを示す） |
-| 正の `targetBars` | その小節数を目標とし、`scale` を無視 |
-| 両方指定 | `targetBars` が正なら優先；`scale` は無視 |
-| どちらも未指定 | 既定: `scale: "short"`（≒ 基準長） |
+| 正の `targetBars` | 指定値が倍率後の長さの代わりになり、同じ丸めと範囲制限を通る。`scale` は無視される |
+| どちらも未指定 | `scale: "short"`、つまり基準長の 1 倍 |
 
-スケール倍率はおおよそ `short` ≒ 1倍、`medium` ≒ 2倍、`long` ≒ 3倍、`full` ≒ 4倍です。ゴルトベルク変奏曲だけは例外で、`scale: "full"` で正の `targetBars` を指定しない場合は、20 × 4 = 80 小節ではなく、完全な圧縮レイアウトである 128 小節を選びます。
+処理は 3 段階で、`targetBars` が飛ばすのは最初の段階だけです。
+
+1. **素の長さ。** 基準長に `short`、`medium`、`long`、`full` で 1、2、3、4 を掛けます（または `targetBars` の値そのもの）。
+2. **丸め。** 形式の小節グリッドの最も近い倍数に丸めます。ちょうど中間なら切り上げです。グリッドは 4 小節で、`passacaglia` だけ 8 小節です。
+3. **範囲制限。** 結果を `[形式の最小値, 128]` に収めます。
+
+| 形式 | 基準長 | グリッド | 最小値 | `short` / `medium` / `long` / `full` |
+|------|--------|----------|--------|--------------------------------------|
+| `fugue` | 44 | 4 | 20 | 44 / 88 / 124 / 128 |
+| `prelude_and_fugue` | 24 | 4 | 24 | 24 / 48 / 72 / 96 |
+| `trio_sonata` | 16 | 4 | 8 | 16 / 32 / 48 / 64 |
+| `chorale_prelude` | 16 | 4 | 8 | 16 / 32 / 48 / 64 |
+| `toccata_and_fugue` | 32 | 4 | 16 | 32 / 64 / 96 / 128 |
+| `passacaglia` | 24 | 8 | 16 | 24 / 48 / 72 / 96 |
+| `fantasia_and_fugue` | 32 | 4 | 16 | 32 / 64 / 96 / 128 |
+| `cello_prelude` | 8 | 4 | 8 | 8 / 16 / 24 / 32 |
+| `chaconne` | 16 | 4 | 8 | 16 / 32 / 48 / 64 |
+| `goldberg_variations` | 20 | 4 | 12 | 20 / 40 / 60 / 128 |
+
+説明が要る点が 2 つあります。フーガの `long` は 3 × 44 = 132、`full` は 4 × 44 = 176 で、どちらも 128 に収められます。ただし上限でも scale どうしは区別されるので、ある scale が次の scale と同時に上限へ届く場合は、グリッド 1 つ分だけ下がります。そのため `long` は 128 ではなく 124 になります。もう 1 つがゴルトベルク変奏曲です。正の `targetBars` がない `full` は、4 × 20 = 80 小節ではなく、完全な 128 小節のレイアウト（アリア、30 の全変奏、アリア・ダ・カーポ）を選びます。
 
 ::: tip
-正の値は形式の刻み（グラウンドバスの周期など）にスナップされ、`[形式の最小値, 128]` に丸め込まれます。すべての形式は128小節で上限となります。一般的なサイズカテゴリには `scale`、特定の長さには `targetBars` を使用してください。
+サイズの目安には `scale`、特定の長さには `targetBars` を使ってください。丸めと範囲制限があるため、`targetBars` は要求であって保証ではありません。フーガに 13 小節を求めると 20 小節になり、129 小節を求めると 128 小節になります。解決後の長さは、JavaScript では `getInfo().totalBars` で、CLI では実行結果の表示で確認できます。
 :::
 
 ```js
 // 形式の基準長の倍率で長さを指定
-generator.generate({ form: 'fugue', scale: 'long' })   // 42 × 3 = 126、128小節へスナップ
+generator.generate({ form: 'fugue', scale: 'long' })   // 3 × 44 = 132 を上限未満に抑えて 124 小節
 
-// 特定の長さ（スナップ・丸め込みあり）
-generator.generate({ form: 'fugue', targetBars: 48 })
+// 特定の長さ（丸め・範囲制限あり）
+generator.generate({ form: 'fugue', targetBars: 48 })  // 48 小節
+generator.generate({ form: 'fugue', targetBars: 50 })  // 52 小節: グリッドは 4、中間は切り上げ
+generator.generate({ form: 'fugue', targetBars: 10 })  // 20 小節: フーガの最小値
 
 // 両方指定時はtargetBarsが優先
 generator.generate({
@@ -212,9 +232,8 @@ generator.generate({ key: 'D', isMinor: true })
 | `bpm` | number | 0 または 40--200 | 100 | 0 は既定値 100を使用；それ以外の範囲外では例外 |
 | `seed` | number | 0+ | 0 | 0 = ランダム；解決値は `getInfo().seedUsed` |
 | `character` | string または number | 名前 / 0--3 | `"severe"` | 不明な値では例外；禁止された形式の組み合わせでは例外 |
-| `instrument` | string または number | 名前 / 0--5 | 形式既定 | 不明な値では例外；その形式が受け付けない楽器でも例外 |
+| `instrument` | string または number | 名前 / 受理されるのは 0--4 | 形式既定 | 不明な値では例外；その形式が受け付けない楽器でも例外。`guitar`（5）は予約済みで常に拒否される |
 | `scale` | string または number | 名前 / 0--3 | `"short"` | 不明な値では例外 |
-| `targetBars` | integer | 0--65535 | 0 | 0 は `scale` を使用；正の値は上書き後に形式の刻みへスナップし `[最小, 128]` に丸め込み |
-| `numVoices` | number | -- | -- | 受理されるが無視（声部数は形式が決定） |
+| `targetBars` | integer | 0--65535 | 0 | 0 は `scale` を使用；正の値は上書き後に形式のグリッドへ丸め、`[最小, 128]` に収める；65535 超・負・小数では例外 |
 
-エラーメッセージは失敗ごとに異なり（`Invalid BPM (must be 0 or 40-200)`、`Incompatible instrument for this form` など）、どのフィールドが原因かを判別できます。
+この表にないプロパティは、`numVoices` を含めて JavaScript ラッパーがエラーなしに捨てます。エラーメッセージは失敗ごとに異なり（`Invalid BPM (must be 0 or 40-200)`、`Incompatible instrument for this form` など）、どのフィールドが原因かを判別できます。

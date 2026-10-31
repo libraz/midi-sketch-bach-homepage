@@ -21,8 +21,7 @@ MIDI ファイルでは DAWが扱えるようにトラックを使います。�
 
 | 形式 | 声部数 |
 |------|--------|
-| `fugue`、`prelude_and_fugue`、`trio_sonata`、`chorale_prelude`、`toccata_and_fugue`、`passacaglia`、`fantasia_and_fugue`、`goldberg_variations` | 3 |
-| `chaconne` | 3 |
+| `fugue`、`prelude_and_fugue`、`trio_sonata`、`chorale_prelude`、`toccata_and_fugue`、`passacaglia`、`fantasia_and_fugue`、`chaconne`、`goldberg_variations` | 3 |
 | `cello_prelude` | 1 |
 
 `numVoices`/`num_voices` の指定は後方互換のため受理されますが無視されます。拍子と基準長を含む完全な表は[楽曲形式](/ja/docs/forms)を参照してください。
@@ -39,7 +38,7 @@ MIDI ファイルでは DAWが扱えるようにトラックを使います。�
 |------|--------------------|------|
 | フーガの提示 | `SubjectCarrier`, `AnswerCarrier`, `CountersubjectCarrier` | 主唱（主調）、応唱（属調）、そして繰り返し寄り添う対主題 |
 | 展開 | `MiddleEntryCarrier`, `StrettoCarrier`, `PedalCarrier`, `CodaCarrier` | 近親調の中間入り、重なり合うエントリ、保続音、終結素材 |
-| 嬉遊部 | `Episode`, `FortspinnungSpan` | 主題の動機から導かれる、調から調へ移動するゼクエンツ素材 |
+| 嬉遊部 | `Episode`, `FortspinnungSpan` | 主題の動機から導かれる、調から調へ移動するゼクエンツ素材。使うのは `fugue` と `prelude_and_fugue` だけ |
 | 固定線 | `GroundCarrier`, `PassacagliaGround`, `CantusFirmusCarrier` | 不変の反復バスとコラール旋律 |
 | 音型 | `FigurationCarrier`, `ArpeggioFlow`, `ToccataCarrier`, `FantasiaCarrier` | 連続する固有の音型と、セクション構成の独奏書法 |
 | 変奏 | `VariationCarrier`, `GoldbergBassCarrier`, `GoldbergVariationCarrier`, `GoldbergInnerVoiceCarrier` | 作譜済みの変奏素材と、役割を分けたゴルトベルクの3声部 |
@@ -49,7 +48,7 @@ MIDI ファイルでは DAWが扱えるようにトラックを使います。�
 
 エピソードは V0 に作譜済みの `FortspinnungSpan`（動機を連続進行へ展開する音型）を置き、2声部になります。最後のエピソードを除き、3周期ごとに V1 が2回休み、V2 が1回休みます。最後のエピソードは3声部です。2声部のエピソードで V2 が演奏する場合、バスは速い走句と緩やかな進行を交互に使います。保続音周期がある場合は、伴奏する一方の声部が属音を保持し、もう一方の声部が音型を担当します。
 
-出荷時の既定形式はすべてキャリア組み立てを使います。候補探索はスパンを振り分けますが、作譜済み素材をそのまま再生するため、採点付き探索が通常の出力に加える音は0です。任意の `--free-counterpoint` が `TrioVoiceCarrier` から `SequentialCounterline` へ切り替えるのはパッサカリア V1（`voice == 1`）だけで、ほかの形式では利用できません。詳しくは[候補探索](/ja/docs/generation-pipeline#ステップ3-候補探索)を参照してください。
+出荷時の既定形式はすべてキャリア組み立てを使います。候補探索はスパンを振り分けますが、作譜済み素材をそのまま再生するため、採点付き探索が通常の出力に加える音は0です。任意の `--free-counterpoint` が `TrioVoiceCarrier` から `SequentialCounterline` へ切り替えるのはパッサカリア V1（`voice == 1`）だけで、ほかの形式では利用できません。詳しくは[候補探索](/ja/docs/generation-pipeline#ステップ3-候補探索)を参照してください。
 
 ::: info 主題、応答、グラウンド、定旋律
 **主題**はフーガの中心になる旋律です。**応答**は、別の声部に入る主題で、多くの場合は属調側へ移されます。**グラウンドバス**は反復する低音パターンです。**定旋律**は長い音符で置かれる固定旋律です。

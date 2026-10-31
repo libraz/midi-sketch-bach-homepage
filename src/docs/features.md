@@ -14,7 +14,7 @@ If terms such as **voice**, **bar**, **chord**, **fifth**, **cadence**, or **fug
 MIDI Sketch Bach generates compositions in ten distinct Baroque instrumental forms, organized into three systems. Each form fixes its own voice count, meter, and natural length — there is no voice-count option.
 
 ::: info Form, voice, meter, natural length
-A **form** is a composition plan such as fugue or passacaglia. A **voice** is one independent melodic line. **Meter** is the beat pattern, such as `4/4` or `3/4`. **Natural length** is the reference bar count used before `scale` or `targetBars`; the result is then snapped to the form's bar grid. For example, the fugue's reference length is 42 bars and its default resolved output is 44.
+A **form** is a composition plan such as fugue or passacaglia. A **voice** is one independent melodic line. **Meter** is the beat pattern, such as `4/4` or `3/4`. **Natural length** is the reference bar count used before `scale` or `targetBars`; the result is then snapped to the form's bar grid. For example, the fugue's natural length is 44 bars, so its default output is 44 bars.
 :::
 
 ::: tip Quick chooser
@@ -58,6 +58,9 @@ See [Forms](/docs/forms) for detailed descriptions and Baroque historical contex
 - Proper interval handling: consonance, dissonance, and resolution
 - Subject-answer relationships in fugal forms
 - Forbidden parallel fifths and octaves avoidance
+- Chaconne and passacaglia grounds repeat exactly as declared, and the Goldberg bass stays an immutable carrier
+- Organ output stays inside the C1--C6 compass (MIDI 24--84) in every key
+- In minor keys, some seeds close on a major tonic chord (the Picardy third)
 
 ::: info Counterpoint and polyphony
 **Polyphony** means several independent lines sounding at once. **Counterpoint** is the rule system for making those lines fit together: each line should make melodic sense, and the vertical intervals between lines should stay controlled.
@@ -69,7 +72,7 @@ See [Counterpoint Course](/docs/counterpoint) for the full set of rules governin
 
 ## Multiple Instruments
 
-Six instrument presets shape the MIDI output, each accepted by the forms written for it:
+Five instruments shape the MIDI output, each accepted by the forms written for it. A sixth, guitar, is reserved: no form accepts it.
 
 | Instrument | Accepted by |
 |-----------|-------------|
@@ -78,7 +81,7 @@ Six instrument presets shape the MIDI output, each accepted by the forms written
 | Piano | Goldberg Variations |
 | Violin | Chaconne |
 | Cello | Cello Prelude |
-| Guitar | -- |
+| Guitar | Reserved; no form accepts it |
 
 Each instrument maps to a General MIDI program number and a playable range, and shapes how densely the ornament pass decorates the line. The range is used to fit the completed output by whole-octave displacement. Instrument compatibility is defined per form: the Goldberg Variations is the only form offering a choice.
 
@@ -136,7 +139,7 @@ const events = generator.getEvents()
 // events.form             - "fugue"
 // events.key              - "C_major" (the selected output key)
 // events.bpm              - 100 (starting tempo)
-// events.total_bars       - 44 (42-bar reference length, snapped to 4 bars)
+// events.total_bars       - 44 (the fugue's natural length)
 // events.tempos           - tempo map, including the closing ritardando
 // events.time_signatures  - meter map
 // events.tracks           - output-key pitches; each note carries a "source" tag
@@ -150,18 +153,14 @@ For scoring and analysis rather than playback, `getGenerated()` and `getProvenan
 
 Four scale modes set the length as a multiple of each form's natural length:
 
-| Scale | Description |
-|-------|-------------|
-| Short | ~1x natural length (default) |
-| Medium | ~2x natural length |
-| Long | ~3x natural length |
-| Full | ~4x natural length; Goldberg uses its complete 128-bar layout |
+| Scale | Multiplier |
+|-------|------------|
+| Short | 1x (default) |
+| Medium | 2x |
+| Long | 3x |
+| Full | 4x; Goldberg uses its complete 128-bar layout |
 
-You can also set a specific bar count with `targetBars`. A value of `0` uses `scale`; a positive value overrides it. Goldberg's `scale: "full"` when no positive `targetBars` is supplied selects its complete compressed 128-bar layout. See [Option Relationships](/docs/option-relationships) for the accepted range, practical values, and output clamping.
-
-::: tip
-See [Option Relationships](/docs/option-relationships) for how `targetBars` interacts with the `scale` setting and other configuration options.
-:::
+The result is rounded to the form's bar grid and held between the form's minimum and 128 bars, so a fugue resolves to 44 / 88 / 124 / 128 bars. You can also set a bar count with `targetBars`: `0` uses `scale`, and a positive value overrides it. See [Option Relationships](/docs/option-relationships#scale-and-targetbars) for the per-form table and the exact rules.
 
 ## Additional Capabilities
 

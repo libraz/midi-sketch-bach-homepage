@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 366" width="960" height="366" role="img" aria-labelledby="ttl dsc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 402" width="960" height="402" role="img" aria-labelledby="ttl dsc">
   <title id="ttl">The shape of a session</title>
-  <desc id="dsc">Three calls in order across the top: await init, new BachGenerator, and generator.generate with a config. The result is then read through six accessors — getMidi, getEvents, getGenerated, getProvenance, getDiagnostic and getInfo — in any order and as often as wanted. Finally generator.destroy frees the WASM memory the instance took.</desc>
+  <desc id="dsc">Three calls in order across the top: await init, new BachGenerator, and generator.generate with a config. The result is then read through six accessors — getMidi, getEvents, getGenerated, getProvenance, getDiagnostic and getInfo — in any order and as often as wanted. If generate throws, the four result getters throw as well; getDiagnostic keeps the rule-level detail and getInfo still reports the seed and bpm. Finally generator.destroy frees the WASM memory the instance took.</desc>
 
   <style>
     .bg    { fill:#f7f5f1 }
@@ -43,7 +43,7 @@
     </marker>
   </defs>
 
-  <rect class="bg" x="0" y="0" width="960" height="366" rx="12"/>
+  <rect class="bg" x="0" y="0" width="960" height="402" rx="12"/>
 
   <rect class="card" x="65" y="56" width="250" height="64" rx="6"/>
   <text class="mono" x="77" y="78">await init()</text>
@@ -105,6 +105,13 @@
   <text class="mono" x="362" y="286">generator.destroy()</text>
   <text class="s" x="362" y="302">frees the WASM memory it took</text>
 
-  <path class="seam" d="M 24 330 H 936"/>
-  <text class="s" x="480" y="350" text-anchor="middle">One instance can generate as many times as you want; each call replaces the previous result. Forgetting destroy() leaks WASM memory, not JavaScript memory.</text>
+  <path class="warn" d="M 860 244 V 266"/>
+  <rect class="warn" x="640" y="266" width="296" height="80" rx="6"/>
+  <text class="h warnt" x="652" y="286">if generate() throws</text>
+  <text class="s" x="652" y="304">result getters throw until the next success;</text>
+  <text class="s" x="652" y="318">getDiagnostic() holds the rule-level detail;</text>
+  <text class="s" x="652" y="332">getInfo() still reports seedUsed and bpm</text>
+
+  <path class="seam" d="M 24 366 H 936"/>
+  <text class="s" x="480" y="386" text-anchor="middle">One instance can generate as many times as you want; each call replaces the previous result. Forgetting destroy() leaks WASM memory, not JavaScript memory.</text>
 </svg>

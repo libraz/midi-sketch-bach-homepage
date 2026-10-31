@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 358" width="960" height="358" role="img" aria-labelledby="ttl dsc">
   <title id="ttl">How the output length is resolved</title>
-  <desc id="dsc">A chain of four values. The form's natural length is multiplied by the scale to give a raw target, that target is snapped to the form's own bar grid, and the snapped value is clamped to the range between the form's minimum and 128. A targetBars value of zero uses scale; a positive value overrides scale and enters at the raw-target stage, then passes through snapping and clamping. Goldberg full when no positive targetBars is supplied is a special complete 128-bar layout rather than a literal four times its 20-bar natural length. Below, three worked examples for the fugue.</desc>
+  <desc id="dsc">A chain of four values. The form's natural length is multiplied by the scale to give a raw target, that target is snapped to the form's own bar grid, and the snapped value is clamped to the range between the form's minimum and 128. A targetBars value of zero uses scale; a positive value overrides scale and enters at the raw-target stage, then passes through snapping and clamping. Scales stay distinct at the 128 cap, so a fugue's long resolves to 124 rather than 128. Goldberg full when no positive targetBars is supplied is a special complete 128-bar layout rather than a literal four times its 20-bar natural length. Below, three worked examples for the fugue.</desc>
 
   <style>
     .bg    { fill:#f7f5f1 }
@@ -45,15 +45,15 @@
   <rect class="card" x="40" y="60" width="190" height="66" rx="6"/>
   <text class="h" x="52" y="82">natural length</text>
   <text class="s" x="52" y="100">the form's own reference</text>
-  <text class="s" x="52" y="112">bar count — 42 for a fugue</text>
+  <text class="s" x="52" y="112">bar count — 44 for a fugue</text>
 
   <text class="s" x="250" y="86" text-anchor="middle">× scale</text>
   <path class="ln" d="M 230 93 H 270" marker-end="url(#a)"/>
 
   <rect class="card" x="270" y="60" width="190" height="66" rx="6"/>
   <text class="h" x="282" y="82">raw target</text>
-  <text class="s" x="282" y="100">short ≈1x, medium ≈2x,</text>
-  <text class="s" x="282" y="112">long ≈3x, full ≈4x*</text>
+  <text class="s" x="282" y="100">short 1x, medium 2x,</text>
+  <text class="s" x="282" y="112">long 3x, full 4x*</text>
 
   <text class="s" x="480" y="86" text-anchor="middle">snap</text>
   <path class="ln" d="M 460 93 H 500" marker-end="url(#a)"/>
@@ -78,19 +78,20 @@
 
   <rect class="grp" x="24" y="206" width="912" height="100" rx="8"/>
   <text class="lbl" x="38" y="226">worked through, for the fugue</text>
-  <text class="s" x="230" y="226">natural length 42 bars, grid step 4 · * Goldberg full with no positive targetBars resolves to 128 bars</text>
+  <text class="s" x="230" y="226">natural length 44 bars, grid step 4 · * Goldberg full with no positive targetBars resolves to 128 bars</text>
   <text class="lbl" x="40" y="248">request</text>
   <text class="lbl" x="250" y="248">raw</text>
   <text class="lbl" x="420" y="248">snapped</text>
   <text class="lbl" x="540" y="248">output</text>
   <text class="mono" x="40" y="266">scale: 'short'</text>
-  <text class="mono" x="250" y="266">42 × 1 = 42</text>
+  <text class="mono" x="250" y="266">44 × 1 = 44</text>
   <text class="mono" x="420" y="266">44</text>
   <text class="mono" x="540" y="266">44</text>
   <text class="mono" x="40" y="282">scale: 'long'</text>
-  <text class="mono" x="250" y="282">42 × 3 = 126</text>
-  <text class="mono" x="420" y="282">128</text>
-  <text class="mono" x="540" y="282">128</text>
+  <text class="mono" x="250" y="282">44 × 3 = 132</text>
+  <text class="mono" x="420" y="282">132</text>
+  <text class="mono" x="540" y="282">124</text>
+  <text class="s" x="610" y="282">128 cap reached by full too: long steps down 4</text>
   <text class="mono" x="40" y="298">targetBars: 48</text>
   <text class="mono" x="250" y="298">48</text>
   <text class="mono" x="420" y="298">48</text>

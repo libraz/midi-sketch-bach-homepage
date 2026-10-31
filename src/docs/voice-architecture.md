@@ -21,8 +21,7 @@ Voice count is fixed per form. Picking the form picks the texture:
 
 | Form | Voices |
 |------|--------|
-| `fugue`, `prelude_and_fugue`, `trio_sonata`, `chorale_prelude`, `toccata_and_fugue`, `passacaglia`, `fantasia_and_fugue`, `goldberg_variations` | 3 |
-| `chaconne` | 3 |
+| `fugue`, `prelude_and_fugue`, `trio_sonata`, `chorale_prelude`, `toccata_and_fugue`, `passacaglia`, `fantasia_and_fugue`, `chaconne`, `goldberg_variations` | 3 |
 | `cello_prelude` | 1 |
 
 Passing `numVoices`/`num_voices` is accepted and ignored for backward compatibility. See [Forms](/docs/forms) for the full table including meter and natural length.
@@ -39,7 +38,7 @@ The form director assigns each voice a **voice intent** over the bar spans of th
 |--------|------------------------|------|
 | Fugal entries | `SubjectCarrier`, `AnswerCarrier`, `CountersubjectCarrier` | Fugue theme entries (tonic), their answers (dominant), and the recurring companion line |
 | Development | `MiddleEntryCarrier`, `StrettoCarrier`, `PedalCarrier`, `CodaCarrier` | Related-key entries, overlapping entries, pedal points, closing material |
-| Episodes | `Episode`, `FortspinnungSpan` | Sequential travel material derived from subject motifs |
+| Episodes | `Episode`, `FortspinnungSpan` | Sequential travel material derived from subject motifs; only `fugue` and `prelude_and_fugue` use it |
 | Fixed lines | `GroundCarrier`, `PassacagliaGround`, `CantusFirmusCarrier` | Immutable repeating basses and chorale melodies |
 | Figural | `FigurationCarrier`, `ArpeggioFlow`, `ToccataCarrier`, `FantasiaCarrier` | Continuous idiomatic figuration and sectional solo writing |
 | Variation | `VariationCarrier`, `GoldbergBassCarrier`, `GoldbergVariationCarrier`, `GoldbergInnerVoiceCarrier` | Authored variation material and the three distinct Goldberg lines |

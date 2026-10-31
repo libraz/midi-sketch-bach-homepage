@@ -22,7 +22,7 @@ The `form` is the most influential option. It **fixes** the number of voices, th
 ![Three forms as voice lanes: the fugue's three staggered entries, the cello prelude's single line, and the chaconne's three declared lanes for variation, middle material and ground](/images/form-texture.svg)
 
 ::: warning `numVoices` was removed
-There is no voice-count option anymore — pick the form to pick the texture (see the [Forms](/docs/forms) table). Passing `num_voices`/`numVoices` is accepted and ignored for backward compatibility; it never errors and has no effect.
+There is no voice-count option anymore. Pick the form to pick the texture (see the [Forms](/docs/forms) table). In JavaScript, `numVoices` is not a `BachConfig` field, and the wrapper drops it without an error. Only the raw C JSON interface knows `num_voices`: it accepts an integer from 0 to 255 and ignores the value, and it rejects every other unknown key with `Unknown configuration field`.
 :::
 
 ### Default Cascade
@@ -42,10 +42,10 @@ generator.generate({ form: 'fugue', key: 2, isMinor: true })
 //   bpm: 100,             ← default
 //   seed: 0,              ← random (resolved seed in getInfo().seedUsed)
 //   character: 'severe',  ← default
-//   scale: 'short',       ← default (≈ natural length)
+//   scale: 'short',       ← default (1x the natural length)
 // }
-// Voice count (3), meter (4/4), and reference length (42 bars) come from the form.
-// The 4-bar grid resolves the default output to 44 bars.
+// Voice count (3), meter (4/4), and natural length (44 bars) come from the form.
+// scale: 'short' (1x) therefore resolves to 44 bars.
 ```
 
 Any field you explicitly set overrides the default:
@@ -82,30 +82,50 @@ Whole-score octave displacement keeps the output inside the instrument's compass
 
 ## Scale and targetBars
 
-`scale` and `targetBars` both set the output length. `scale` is a multiplier of the form's natural length. `targetBars: 0` uses `scale`, while a positive `targetBars` is an explicit override. Use `targetBars` values from `0` through `128`. The API accepts integers up to `65535`, but values near the upper limit can overflow while the bar count is aligned and return the form's minimum length.
+`scale` and `targetBars` both set the output length. `scale` multiplies the form's natural length; `targetBars` names a bar count directly. Any `targetBars` from `1` to `65535` overrides `scale`, and `0` leaves `scale` in charge. Values above 65535, negative values and fractions throw.
 
 ![The natural length is multiplied by scale, snapped to the form's bar grid, then clamped; targetBars enters at the raw-target stage and still passes through both](/images/length-resolution.svg)
 
 | Configuration | Behavior |
 |--------------|----------|
-| `scale` only | Length = form's natural length × the scale multiplier |
+| `scale` only | Natural length × the scale multiplier, then snapped and clamped |
 | `targetBars: 0` | Uses `scale` (zero is the sentinel for no explicit override) |
-| Positive `targetBars` | Engine targets that bar count and ignores `scale` |
-| Both specified | A positive `targetBars` wins; `scale` is ignored |
-| Neither specified | Default: `scale: "short"` (≈ natural length) |
+| Positive `targetBars` | The request replaces the scaled length and is snapped and clamped the same way; `scale` is ignored |
+| Neither specified | `scale: "short"`, one times the natural length |
 
-The scale multipliers are approximately `short` ≈ 1x, `medium` ≈ 2x, `long` ≈ 3x, `full` ≈ 4x of the form's natural length. The Goldberg Variations is the exception: `scale: "full"` when no positive `targetBars` is supplied selects the complete compressed 128-bar layout rather than 20 × 4 = 80 bars.
+The pipeline has three steps, and `targetBars` skips only the first:
+
+1. **Raw length.** Natural length × 1, 2, 3 or 4 for `short`, `medium`, `long`, `full` (or the `targetBars` value itself).
+2. **Snap.** Round to the nearest multiple of the form's bar grid, ties rounding up: 4 bars for every form except `passacaglia`, which uses 8.
+3. **Clamp.** Hold the result inside `[form minimum, 128]`.
+
+| Form | Natural | Grid | Minimum | `short` / `medium` / `long` / `full` |
+|------|---------|------|---------|--------------------------------------|
+| `fugue` | 44 | 4 | 20 | 44 / 88 / 124 / 128 |
+| `prelude_and_fugue` | 24 | 4 | 24 | 24 / 48 / 72 / 96 |
+| `trio_sonata` | 16 | 4 | 8 | 16 / 32 / 48 / 64 |
+| `chorale_prelude` | 16 | 4 | 8 | 16 / 32 / 48 / 64 |
+| `toccata_and_fugue` | 32 | 4 | 16 | 32 / 64 / 96 / 128 |
+| `passacaglia` | 24 | 8 | 16 | 24 / 48 / 72 / 96 |
+| `fantasia_and_fugue` | 32 | 4 | 16 | 32 / 64 / 96 / 128 |
+| `cello_prelude` | 8 | 4 | 8 | 8 / 16 / 24 / 32 |
+| `chaconne` | 16 | 4 | 8 | 16 / 32 / 48 / 64 |
+| `goldberg_variations` | 20 | 4 | 12 | 20 / 40 / 60 / 128 |
+
+Two cases need explaining. A fugue's `long` would be 3 × 44 = 132 and its `full` 4 × 44 = 176, and both clamp to 128. Scales stay distinct at the cap, so when a scale reaches the cap together with the next one, it drops one grid step: `long` resolves to 124, not 128. Goldberg Variations is the other special case: `full` without a positive `targetBars` selects the complete 128-bar layout (aria, all 30 variations, aria da capo) instead of 4 × 20 = 80.
 
 ::: tip
-Positive values are snapped to the form's granularity (e.g. the ground-bass period) and clamped to `[form minimum, 128]`. Every form caps at 128 bars. Use `scale` for a general size category; use `targetBars` for a specific length.
+Use `scale` for a size category and `targetBars` for a length. Because of the snap and clamp, `targetBars` is a request: ask for 13 bars in a fugue and you get 20, ask for 129 and you get 128. The resolved length is reported by `getInfo().totalBars` in JavaScript and printed by the CLI.
 :::
 
 ```js
 // Length as a multiple of the form's natural length
-generator.generate({ form: 'fugue', scale: 'long' })   // 42 × 3 = 126, snapped to 128 bars
+generator.generate({ form: 'fugue', scale: 'long' })   // 3 x 44 = 132, held below the cap: 124 bars
 
 // Specific length (snapped and clamped)
-generator.generate({ form: 'fugue', targetBars: 48 })
+generator.generate({ form: 'fugue', targetBars: 48 })  // 48 bars
+generator.generate({ form: 'fugue', targetBars: 50 })  // 52 bars: the grid is 4, and ties round up
+generator.generate({ form: 'fugue', targetBars: 10 })  // 20 bars: the fugue minimum
 
 // targetBars wins when both specified
 generator.generate({
@@ -212,9 +232,8 @@ This table covers API/config validation: whether option values are accepted. Cou
 | `bpm` | number | 0 or 40--200 | 100 | 0 uses default 100; any other out-of-range value throws |
 | `seed` | number | 0+ | 0 | 0 = random; resolved value in `getInfo().seedUsed` |
 | `character` | string or number | name / 0--3 | `"severe"` | Unknown value throws; forbidden form pairs throw |
-| `instrument` | string or number | name / 0--5 | Form default | Unknown value throws; an instrument the form does not accept throws |
+| `instrument` | string or number | name / 0--4 accepted | Form default | Unknown value throws; an instrument the form does not accept throws. `guitar` (5) is reserved and always rejected |
 | `scale` | string or number | name / 0--3 | `"short"` | Unknown value throws |
-| `targetBars` | integer | 0--65535 | 0 | 0 uses `scale`; positive values override it, then snap to form granularity and clamp to `[min, 128]` |
-| `numVoices` | number | -- | -- | Accepted and ignored (form decides voices) |
+| `targetBars` | integer | 0--65535 | 0 | 0 uses `scale`; positive values override it, then snap to the form's grid and clamp to `[min, 128]`; above 65535, negative or fractional values throw |
 
-Each rejection carries its own message — `Invalid BPM (must be 0 or 40-200)`, `Incompatible instrument for this form`, and so on — so a failure identifies the field that caused it.
+Properties outside this table, `numVoices` included, are dropped by the JavaScript wrapper without an error. Each rejection carries its own message — `Invalid BPM (must be 0 or 40-200)`, `Incompatible instrument for this form`, and so on — so a failure identifies the field that caused it.

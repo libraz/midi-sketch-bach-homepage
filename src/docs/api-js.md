@@ -79,7 +79,7 @@ generator.generate({
 ::: warning Strict validation
 Invalid `form`, `key`, `character`, `instrument`, or `scale` values — and out-of-range `bpm` (anything other than 0 or 40--200) — throw an error instead of silently falling back to a default. Forbidden character/form and instrument/form combinations (see [Option Relationships](/docs/option-relationships#character-and-form)) also throw.
 
-Each failure carries its own error string, for example `Invalid BPM (must be 0 or 40-200)` or `Incompatible instrument for this form`. When the composer itself fails its counterpoint validation, call [`getDiagnostic()`](#getdiagnostic) for the rule-level detail.
+Each failure carries its own error string after a `Generation failed:` prefix, for example `Invalid BPM (must be 0 or 40-200)` or `Incompatible instrument for this form`. When the composer itself fails its counterpoint validation, call [`getDiagnostic()`](#getdiagnostic) for the rule-level detail. Every `generate()` call discards the previous result first, so after any failure the result getters throw (see [what each getter returns after a call](#what-each-getter-returns-after-a-call)).
 :::
 
 ### `getMidi()`
@@ -109,7 +109,7 @@ console.log(events.tracks)           // Array of TrackData
 ```
 
 ::: info Event pitches match the MIDI output
-The engine composes internally in C, then applies the requested key and any instrument-range octave shift to both `getEvents()` pitches and the `.mid` file from `getMidi()`. `getEvents()` and `getMidi()` also use the post-articulation playback durations. Use `getGenerated()` when you need the internal-C pitches and the notated durations captured before articulation.
+`getEvents()` and `getMidi()` describe the same playback: output-key pitches and post-articulation durations. For the engine's internal pitches and notated durations, use [`getGenerated()`](#getgenerated).
 :::
 
 ::: warning `bpm` alone will not place a note on the clock
@@ -120,11 +120,7 @@ The engine composes internally in C, then applies the requested key and any inst
 
 ### `getGenerated()`
 
-Returns the `generated.v1` document: a flat, index-addressable note list intended for scoring and analysis rather than playback.
-
-Unlike `getEvents()`, its note pitches remain in the engine's internal C before output transposition.
-
-Its note durations are the notated snapshot captured before character-dependent articulation. `FinalScore` validation and its texture metrics use this snapshot; `getEvents()` and `getMidi()` use the shortened playback gates.
+Returns the `generated.v1` document: a flat, index-addressable note list for scoring and analysis rather than playback.
 
 ```js
 const generated = generator.getGenerated()
@@ -134,60 +130,46 @@ console.log(generated.notes[0])
 // { index, start_tick, duration, pitch, voice, velocity }
 ```
 
-**Returns**: `GeneratedData`. Throws when no successful generation has happened yet.
+**Returns**: `GeneratedData`. Throws when the most recent `generate()` did not succeed.
 
-### `generated.v1` wire fields
+`getEvents()` and `getGenerated()` describe the same notes in two coordinate systems:
 
-`getGenerated()` returns the parsed `generated.v1` object. Its required root fields are `schema_version`, `ticks_per_beat`, `duration_ticks`, `notes`, `counterpoint_observations`, `informational_findings`, and `wave_veto`. `tempos` is optional and appears when the exporter receives a tempo map. `info` is optional and carries generated metrics such as subject features, stream segregation, or texture metrics when those metrics are available. The [generated.v1 schema](https://github.com/libraz/midi-sketch-bach/blob/973659e705915c2178d72663d5a65ab95d3cae4b/schema/generated.v1.json) is the wire contract; `info` intentionally remains an open object because its metric families are optional.
+| | `getEvents()` / `getMidi()` | `getGenerated()` / `getProvenance()` |
+|---|---|---|
+| Pitch | Output key, plus any whole-octave shift for the instrument's range | Engine's internal C frame, before transposition |
+| `duration` | Playback gate after character articulation | Notated length captured before articulation; `FinalScore` validation and texture metrics use it |
+| Layout | `tracks[].notes[]` | One flat `notes` array addressed by `index` |
+| Note source | Optional `source?`, lowercase: `"material"`, `"compose"`, `"ornament"` | Not on the note; `getProvenance()` carries it in PascalCase: `"Material"`, `"Compose"`, `"Ornament"` |
 
-```ts
-interface GeneratedV1Wire {
-  schema_version: 'generated.v1'
-  ticks_per_beat: number
-  duration_ticks: number
-  tempos?: Array<{ tick: number; bpm: number }>
-  notes: Array<{
-    index: number
-    start_tick: number
-    duration: number
-    pitch: number
-    voice: number
-    velocity: number
-  }>
-  counterpoint_observations: Array<{
-    rule_id: string
-    geometry: 'linear' | 'vertical' | 'unclassified'
-    total: number
-    gated: number
-    exempted: number
-  }>
-  informational_findings: Array<{
-    span_id: number | null
-    rule_id: string
-    geometry: 'linear' | 'vertical' | 'unclassified'
-    kind: 'StructuralFail' | 'MusicalFail' | 'ConfigFail'
-  }>
-  wave_veto: {
-    anchor_parallel_displaced: number
-    wobble_breaker_fired: number
-    step_parallel_adjusted: number
-    step_harsh_adjusted: number
-    order_clamp_changed: number
-    window_expanded: number
-    anchor_fault_held: number
-    total: number
-  }
-  info?: Record<string, unknown>
-}
-```
+#### `generated.v1` fields
 
-`counterpoint_observations` contains one entry for each rule that matched during validation, sorted by `rule_id`. `geometry` identifies whether the rule measures a melodic succession (`linear`) or a relation involving simultaneous voices or the harmonic plan (`vertical`). `total` is the match count before routing, `gated` counts findings routed to blocking validation failures, and `exempted` counts generation-pass findings suppressed because every operand is an immutable `Material` or `Ornament` source. For findings handled by this recorder, the difference `total - gated - exempted` is the count represented by informational findings; some standalone informational rules can have no observation tally.
+| Field | Presence | Content |
+|-------|----------|---------|
+| `schema_version` | always | `"generated.v1"` |
+| `ticks_per_beat` | always | `480` |
+| `duration_ticks` | always | Length of the piece in ticks |
+| `tempos` | optional in the type | Tempo map `{ tick, bpm }[]`; every `generate()` result carries it |
+| `notes` | always | `{ index, start_tick, duration, pitch, voice, velocity }[]` |
+| `counterpoint_observations` | always | One tally per rule that matched, sorted by `rule_id`; empty when nothing matched |
+| `informational_findings` | always | Findings kept as evidence without failing validation; may be empty |
+| `wave_veto` | always | Figuration-wave counters, all zero when no layer fired |
+| `info` | optional | Analysis blocks, each present only when non-empty (next table) |
 
-`informational_findings` contains findings retained as evidence without setting a blocking validation status. Each entry carries the nullable `span_id`, the rule ID, its geometry, and its `FailKind`. A form's counterpoint budget can still promote a matched closed vertical rule to a blocking failure; that budget failure has no span and does not change the observation tally.
+The [generated.v1 schema](https://github.com/libraz/midi-sketch-bach/blob/f51c657/schema/generated.v1.json) is the wire contract. The package exports `GeneratedData` and its element types, `CounterpointObservation`, `InformationalFinding`, `WaveVeto`, `GeneratedInfo` and `RuleGeometry`, so each can be imported by name.
 
-`wave_veto` reports how often each reactive figuration-wave layer changed a note or left an anchor fault unresolved. `total` is the sum of the six counters that changed a note; `anchor_fault_held` is reported separately because it counts an unrepairable anchor fault that was left in place. All eight fields are emitted even when every counter is zero.
+`info` blocks, as emitted for a default request in each form:
 
-The wire exporter already emits `informational_findings`, `wave_veto`, optional `tempos`, and optional `info`. The checked-in JavaScript declaration currently declares `counterpoint_observations` but not the two named fields or the optional exporter metadata. This page documents the runtime wire object; TypeScript consumers reading the undeclared fields need a local type extension or a runtime narrowing.
+| Block | Emitted by | Content |
+|-------|------------|---------|
+| `subject_features` | `fugue`, `prelude_and_fugue`, `toccata_and_fugue`, `fantasia_and_fugue` | Per subject: `length`, `range_semitones`, `unique_pitch_classes`, `opening_interval`, `unique_intervals`, `max_leap` |
+| `stream_segregation` | `cello_prelude` | Per span: detected and cell-based stream counts, `stream_separation_semitones`, `transition_note_indices` |
+| `texture_metrics` | all ten forms | `max_active_voices`, `avg_active_voices`, `mono_ratio`, `compass_violation_count`, `register_overlap_ratio`, and per-voice `silence_ratio`, `max_repeated_run`, `min_pitch`, `max_pitch` |
+
+`counterpoint_observations` entries are `{ rule_id, geometry, total, gated, exempted }`. `geometry` is `linear` for a melodic succession in one voice, `vertical` for a relation between simultaneous voices or the harmonic plan, and `unclassified` for a rule with no geometry entry. `total` is the match count before routing, `gated` counts findings routed to blocking validation failures, and `exempted` counts generation-pass findings suppressed because every operand is an immutable `Material` or `Ornament` source. For most rules `total - gated - exempted` is the number of informational findings; `countersubject_invertible` informational entries carry no tally.
+
+`informational_findings` entries are `{ span_id, rule_id, geometry, kind }` with a nullable `span_id` and a `kind` of `StructuralFail`, `MusicalFail` or `ConfigFail`. A form's counterpoint budget can still promote a matched closed vertical rule to a blocking failure; that failure has no span and does not change the tally.
+
+`wave_veto` counts how often each reactive figuration-wave layer changed a note. `total` sums the six counters that changed a note; `anchor_fault_held` counts an unrepairable anchor fault that was left in place and is reported separately.
 
 ### `getProvenance()`
 
@@ -204,11 +186,28 @@ const satisfied = BigInt(note.satisfied_rules)
 const high = note.satisfied_rules_high ? BigInt(note.satisfied_rules_high) : 0n
 ```
 
+**Returns**: `ProvenanceData`. Throws when the most recent `generate()` did not succeed.
+
+Each entry of `notes` is a `ProvenanceNote`:
+
+| Field | Type | Content |
+|-------|------|---------|
+| `index` | `number` | Position in `getGenerated().notes` |
+| `span_id` | `number \| null` | Owning span, or `null` when there is none |
+| `voice_intent` | `string` | Role the voice plays at this note, such as `"SubjectCarrier"` or `"FigurationCarrier"` |
+| `source` | `"Material" \| "Compose" \| "Ornament"` | How the note was produced |
+| `candidate_score` | `number` | Candidate-search score of the chosen note |
+| `rejected_alternatives` | `number` | Candidates the search rejected for this note; `0` for authored material |
+| `satisfied_rules` | `string` | Rule bits 0--63 as a base-10 string |
+| `satisfied_rules_high` | `string`, optional | Rule bits 64--127; omitted when no high bit is set |
+| `authored_note` | `{ start_tick, duration, pitch }`, optional | The carrier's note as authored, before the ornament pass subdivided it; only on notes that declare one |
+| `shadow_score`, `shadow_winning_pitch`, `shadow_winning_pitch_without_markov` | `number`, optional | Corpus-scorer audit, only on `"Compose"` notes. A `shadow_winning_pitch` that differs from the emitted pitch means the scorer disagreed with the committed choice |
+
 ::: warning Rule masks are strings
-`satisfied_rules` and `satisfied_rules_high` are base-10 strings because a JavaScript `number` cannot hold all 64 rule bits. Parse them with `BigInt()`. `satisfied_rules_high` (bits 64--127) is omitted entirely when no high-lane bit is set.
+A JavaScript `number` cannot hold all 64 bits of a rule mask, so `satisfied_rules` and `satisfied_rules_high` are base-10 strings. Parse them with `BigInt()`.
 :::
 
-**Returns**: `ProvenanceData`. Throws when no successful generation has happened yet.
+Bit 64, the first bit of `satisfied_rules_high`, marks countersubject membership only. Whether the countersubject is invertible is reported by the `countersubject_invertible` entry in `getGenerated().informational_findings`, not by a rule bit.
 
 ### `getDiagnostic()`
 
@@ -225,13 +224,13 @@ try {
 }
 ```
 
-A successful `generate()` call does not throw, and `getDiagnostic()` returns `null` for that result. Read the diagnostic in the `catch` branch when generation reports a composer validation failure.
+`getDiagnostic()` returns `null` after a successful `generate()`, after a configuration error, and before any generation. Read it in the `catch` branch when generation reports a composer or final-validation failure.
 
 **Returns**: `DiagnosticData | null`
 
 ### `getInfo()`
 
-Returns information about the generator and its current state.
+Returns the resolved settings of the most recent generation.
 
 ```js
 const info = generator.getInfo()
@@ -241,9 +240,23 @@ console.log(info.bpm)         // actual BPM used
 console.log(info.trackCount)  // number of tracks
 ```
 
-When you pass `seed: 0` (random), the actual seed chosen for this run is reported as `getInfo().seedUsed`. Reuse that value to reproduce the same output.
+When you pass `seed: 0` (random), the actual seed chosen for this run is reported as `getInfo().seedUsed`. Reuse that value to reproduce the same output. `getInfo().totalBars` (or `getEvents().total_bars`) reports the length after [snapping and clamping](/docs/option-relationships#scale-and-targetbars); `targetBars` is a request, not a guarantee.
 
 **Returns**: `BachInfo`
+
+#### What each getter returns after a call
+
+Every `generate()` starts by discarding the previous result, so the table describes the instance after the latest call only.
+
+| Latest call | `getMidi()`, `getEvents()`, `getGenerated()`, `getProvenance()` | `getDiagnostic()` | `getInfo()` |
+|-------------|------------------------------------------------------------------|-------------------|-------------|
+| No `generate()` yet | throw | `null` | throw |
+| Success | data | `null` | all five fields |
+| Configuration error (invalid value, forbidden pair, unknown instrument) | throw | `null` | throw |
+| Composer or final validation failure | throw | `diagnostic.v1` | `seedUsed` and `bpm` resolved; `totalBars`, `totalTicks` and `trackCount` are `0` |
+| MIDI writer failure | throw | `null` | same as the row above |
+
+A valid request is not expected to reach the last two rows. If one does, `getInfo()` still reports the seed a `seed: 0` run drew, so you can pass it back to replay the failure.
 
 ### `destroy()`
 
@@ -270,17 +283,17 @@ Configuration object passed to `generate()`. All fields are optional.
 | `isMinor` | `boolean` | `false` | Minor key when `true`, major when `false` |
 | `bpm` | `number` | `100` | Starting tempo in BPM. `0` uses the default of 100; any other value must be in 40--200 (out of range throws). |
 | `seed` | `number` | `0` | Unsigned 32-bit random seed. `0` picks a random non-zero seed, reported via `getInfo().seedUsed`. |
-| `character` | `CharacterId \| CharacterName` | `"severe"` | Subject character (`"severe"`, `"playful"`, `"noble"`, `"restless"`). Invalid value throws. |
-| `instrument` | `InstrumentId \| InstrumentName` | Form default | Instrument (`"organ"`, `"harpsichord"`, `"piano"`, `"violin"`, `"cello"`, `"guitar"`). Must be one the form accepts, otherwise it throws. |
-| `scale` | `DurationScaleId \| DurationScaleName` | `"short"` | Length multiplier of the form's natural length: `"short"` (~1x), `"medium"` (~2x), `"long"` (~3x), `"full"` (~4x). Invalid value throws. |
-| `targetBars` | `number` | -- | Recommended integer range is 0--128. `0` uses `scale`; a positive value overrides it, then is snapped to the form's granularity and clamped to `[min, 128]`. The wire accepts unsigned 16-bit values; very large values may wrap during grid snapping. See [Option Relationships](/docs/option-relationships#scale-and-targetbars) for accepted bounds and edge behavior. |
+| `character` | `CharacterId \| CharacterName` | `"severe"` | Subject character (`"severe"`, `"playful"`, `"noble"`, `"restless"`). Matched exactly in lowercase; invalid value throws. |
+| `instrument` | `InstrumentId \| InstrumentName` | Form default | Instrument (`"organ"`, `"harpsichord"`, `"piano"`, `"violin"`, `"cello"`). Must be one the form accepts, otherwise it throws. `"guitar"` is reserved and no form accepts it. |
+| `scale` | `DurationScaleId \| DurationScaleName` | `"short"` | Length multiplier of the form's natural length: `"short"` (1x), `"medium"` (2x), `"long"` (3x), `"full"` (4x), then snapped and clamped. Invalid value throws. |
+| `targetBars` | `number` | -- | Integer 0--65535; larger values, negatives and fractions throw. `0` uses `scale`; a positive value overrides it, is rounded to the form's bar grid and clamped to `[form minimum, 128]`, so 129 or 65535 simply give 128. See [Option Relationships](/docs/option-relationships#scale-and-targetbars). |
 
 ::: info Name strings are matched exactly
-Form, key and scale names must match the canonical spelling — `"Fugue"`, `"g"` and `"FULL"` all throw. Character names are the exception and match case-insensitively, so the capitalized labels from `getCharacters()` can be passed straight back in.
+Form, key, character, instrument and scale names must match the canonical spelling: lowercase, except keys, which use their canonical case such as `"Eb"`. `"Fugue"`, `"g"`, `"FULL"` and `"Severe"` all throw.
 :::
 
-::: info Voice count follows the form
-The `BachConfig` object has no `numVoices` field. The `form` determines the voice count; see the [Forms](/docs/forms) table. The raw C JSON interface separately accepts `num_voices` for compatibility, but ignores it after validating it as an unsigned 8-bit integer.
+::: info Voice count follows the form, unknown keys are dropped
+`BachConfig` has no `numVoices` field: the `form` determines the voice count (see [Forms](/docs/forms)). The JavaScript wrapper copies only the nine `BachConfig` fields into the request, so any other property, `numVoices` included, is silently dropped. The raw C JSON interface behaves differently: it rejects unknown keys with `Unknown configuration field`, and accepts `num_voices` only as an integer from 0 to 255, which it then ignores.
 :::
 
 ### Form Values
@@ -309,9 +322,9 @@ Forms can be specified by number or name string:
 | `2` | `"piano"` | Goldberg Variations |
 | `3` | `"violin"` | Chaconne |
 | `4` | `"cello"` | Cello Prelude |
-| `5` | `"guitar"` | -- |
+| `5` | `"guitar"` | Reserved; always rejected |
 
-Each form is written for a specific instrument, and the engine rejects anything outside that form's column. Omit `instrument` to take the form's default.
+Each form is written for a specific instrument, and the engine rejects anything outside that form's column. Omit `instrument` to take the form's default. `getInstruments()` still lists `guitar`, but no form accepts it.
 
 ### Character Values
 
@@ -326,16 +339,25 @@ The character also controls note-release articulation and the controller level. 
 
 ### Scale Values
 
-`scale` multiplies the form's natural length (see [Forms](/docs/forms)). `targetBars` overrides it.
+`scale` multiplies the form's natural length (see [Forms](/docs/forms)); a positive `targetBars` overrides it. The result is rounded to the form's bar grid and clamped to `[form minimum, 128]`.
 
-| Number | String | Approximate Length |
-|--------|--------|--------------------|
-| `0` | `"short"` | ~1x natural (default) |
-| `1` | `"medium"` | ~2x natural |
-| `2` | `"long"` | ~3x natural |
-| `3` | `"full"` | ~4x natural; Goldberg Variations uses a special complete 128-bar layout |
+| Number | String | Multiplier |
+|--------|--------|------------|
+| `0` | `"short"` | 1x (default) |
+| `1` | `"medium"` | 2x |
+| `2` | `"long"` | 3x |
+| `3` | `"full"` | 4x; Goldberg Variations uses a special complete 128-bar layout |
 
-The natural length is a raw form value that is snapped to the form's bar grid before output. Fugue has a raw natural length of 42 bars and resolves to 44 bars for `"short"`. Goldberg Variations `"full"` is a special complete layout of 128 bars (aria, all 30 variations, and aria da capo), rather than four times its 20-bar natural layout.
+Two rules shape the resulting numbers. A fugue's natural length is 44 bars, so `"long"` would be 132 and `"full"` 176, both beyond the 128 cap. And scales stay distinct at the cap: when a scale and the next one would both reach 128, the shorter drops one grid step, so a fugue's `"long"` is 124 bars, not 128. The per-form bar counts (fugue 44 / 88 / 124 / 128, for example) are listed in [Option Relationships](/docs/option-relationships#scale-and-targetbars) and [Presets Reference](/docs/presets#scale-modes).
+
+------|-----------|------------|----------|----------|
+| `fugue` | 44 | 88 | 124 | 128 |
+| `prelude_and_fugue` | 24 | 48 | 72 | 96 |
+| `trio_sonata`, `chorale_prelude`, `chaconne` | 16 | 32 | 48 | 64 |
+| `toccata_and_fugue`, `fantasia_and_fugue` | 32 | 64 | 96 | 128 |
+| `passacaglia` | 24 | 48 | 72 | 96 |
+| `cello_prelude` | 8 | 16 | 24 | 32 |
+| `goldberg_variations` | 20 | 40 | 60 | 128 (aria, all 30 variations, aria da capo) |
 
 ---
 
@@ -384,7 +406,7 @@ interface NoteEvent {
   start_tick: number    // Start time in MIDI ticks
   duration: number      // Post-articulation playback gate in MIDI ticks
   voice: number         // Voice index
-  source: string        // Provenance: "material" | "compose" | "ornament"
+  source?: NoteSource   // Provenance: "material" | "compose" | "ornament"
 }
 ```
 
@@ -393,7 +415,7 @@ interface NoteEvent {
 :::
 
 ::: info Note provenance (`source`)
-Every note carries a `source` tag recording how it was produced:
+`source` is optional in the type, and `getEvents()` sets it on every note. It records how the note was produced, in lowercase here and in PascalCase in `getProvenance()`:
 - `"material"` — fixed material assigned by the form (subjects, ground basses, cantus firmus).
 - `"compose"` — selected by the candidate search against the harmonic plan.
 - `"ornament"` — added by the deterministic ornament pass (trills, mordents, Nachschlag).
@@ -485,10 +507,10 @@ const instruments = getInstruments()
 import { getCharacters } from '@libraz/midi-sketch-bach'
 
 const characters = getCharacters()
-// [{ id: 0, name: "Severe" }, ...]
+// [{ id: 0, name: "severe" }, ...]
 ```
 
-Character names come back capitalized for display. `character` matches them case-insensitively, so they can be passed back into `generate()` unchanged.
+The names are lowercase and are the exact strings `character` accepts, so they can be passed back into `generate()` unchanged.
 
 ### `getKeys()`
 

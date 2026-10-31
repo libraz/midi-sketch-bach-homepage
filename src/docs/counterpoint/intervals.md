@@ -28,13 +28,13 @@ The staff figures label intervals with the standard shorthand — `P5` (perfect 
 
 <CounterpointStaff example="perfectConsonances" locale="en" />
 
-In just intonation, perfect intervals have simple frequency ratios (2:1 for the octave, 3:2 for the fifth). MIDI's usual 12-tone equal temperament gives the fifth the ratio `2^(7/12)`, so it is not exactly 3:2. Bach-era practice did not prescribe one universally accepted temperament; this page describes semitone classes, not a historical tuning. See the [Oxford Early Music discussion of Bach-era temperament](https://academic.oup.com/em/article-abstract/33/3/545/2928360). Two voices locked in perfect intervals blend so well that the ear stops hearing two voices. Counterpoint wants stability *at anchor points* (openings, cadences) and independence everywhere else.
+Perfect intervals have the simplest frequency ratios (2:1 for the octave, close to 3:2 for the fifth), and two voices locked in them blend so well that the ear stops hearing two voices. Counterpoint wants stability *at anchor points* (openings, cadences) and independence everywhere else. (The engine works in semitone classes, not in any particular tuning.)
 
 ### Imperfect consonances: the workhorses
 
 <CounterpointStaff example="imperfectConsonances" locale="en" />
 
-Thirds, sixths, and their compounds (tenths, thirteenths) are full but mobile. Most of the vertical sonorities in a generated two-voice texture are imperfect consonances, and chains of parallel thirds or sixths are idiomatic — the engine never penalizes them.
+Thirds, sixths, and their compounds (tenths, thirteenths) are full but mobile, and each comes in a major and a minor size; both are consonant. Most of the vertical sonorities in a generated two-voice texture are imperfect consonances, and chains of parallel thirds or sixths are idiomatic: none of the parallel rules fires on them. One form-level score does notice them. In the trio sonata, `voice_independence_threshold` counts every boundary where two voices move in the same direction as dependent, so a long run of parallel thirds lowers that score (chapter 7).
 
 Bach exploits that license in two short runs. In bar 32 of the E♭ major prelude from WTC I, two sixteenth-note lines move in strict parallel tenths at positions 1–7 and 9–15, with rests at positions 0 and 8:
 
@@ -56,9 +56,9 @@ And one bar of the C minor prelude shows the two families dividing the labor —
 
 <CounterpointStaff example="fourthAmbivalent" locale="en" />
 
-The perfect fourth has been argued about for centuries, and the engine's treatment mirrors the historical compromise:
+The perfect fourth has been argued about for centuries, and the engine's treatment mirrors the historical compromise. Toggle the example to hear both cases:
 
-- **Against the actual lowest sounding voice**, a fourth is dissonant at a [structural accent](/docs/music-primer#strong-and-weak-beats). `vertical_dissonance` rejects it unless a fully declared 4-3 suspension or cadential 6/4 supplies the required preparation and resolution.
+- **Against the actual lowest sounding voice**, a fourth is dissonant at a [structural accent](/docs/music-primer#strong-and-weak-beats). `vertical_dissonance` rejects it unless a fully declared 4-3 suspension (chapter 3) or [cadential 6/4](/docs/music-primer#chord-positions) supplies the required preparation and resolution.
 - **Between upper voices** over a supporting bass, a fourth is legal when each upper note is consonant above that bass. It is not rejected merely because octave inversion would turn it into a fifth (chapter 2).
 
 ## How the validator sees this chapter

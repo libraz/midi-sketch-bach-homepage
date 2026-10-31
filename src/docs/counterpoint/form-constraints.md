@@ -11,7 +11,7 @@ The previous chapters apply to every generated piece. This chapter covers contra
 
 <CounterpointStaff example="groundBass" locale="en" />
 
-Passacaglia and chaconne are historically related **ostinato forms**: a bass scheme may be transferred, voiced, varied, or ornamented in actual repertoire. This engine deliberately tightens that idea into a carrier contract. `ground_bass_immutable` (the solo-string form inspired by the BWV 1004 Chaconne) and `passacaglia_ground_immutable` (the organ form inspired by BWV 582) compare the replayed ground's **bar-head pitch skeleton** with the canonical material at the same cycle-relative positions. Off-downbeat pitches are not part of this skeleton, and rhythmic subdivision can be admitted; this is not byte-exact replay of every sounding event. The comparison uses **provenance bits**, the origin tags carried beside each note. The `provenance.v1` sidecar serializes them as `source: "Material" | "Compose" | "Ornament"`; `generated.v1` note records omit provenance/source, while observations and other validation metadata are exported separately. These violations are `StructuralFail`s because they break the engine's declared carrier identity.
+A **passacaglia** and a **chaconne** are both continuous variations over a repeating foundation, historically related **ostinato forms**. The names were used loosely, but Bach's two great examples show the usual distinction: the organ Passacaglia in C minor (BWV 582) repeats an eight-bar bass melody, while the Chaconne for solo violin (BWV 1004) varies over a repeating four-bar harmonic scheme whose bass line itself changes. In actual repertoire the scheme may be transferred, voiced, varied, or ornamented. This engine deliberately tightens that idea into a carrier contract: it emits its ground as one sustained note per bar and repeats it exactly in every cycle. `ground_bass_immutable` (the solo-string form inspired by the BWV 1004 Chaconne) and `passacaglia_ground_immutable` (the organ form inspired by BWV 582) check the replay two ways: the pitch at every bar head must match the canonical material at the same cycle-relative position, and the replayed notes must cover the declared timeline exactly once, with no holes or overlaps. The check is looser than the builder (a bar split into several notes with the same head and coverage would pass), but the builder never splits one. The comparison uses **provenance bits**, the origin tags carried beside each note. The `provenance.v1` sidecar serializes them as `source: "Material" | "Compose" | "Ornament"`; `generated.v1` note records omit provenance/source, while observations and other validation metadata are exported separately. These violations are `StructuralFail`s because they break the engine's declared carrier identity.
 
 ::: info BWV numbers
 **BWV** (Bach-Werke-Verzeichnis) is the standard catalogue of Bach's works — BWV 582 is the C minor Passacaglia for organ, BWV 1004 the violin partita whose final movement is the Chaconne. When a rule says it is "inspired by" a BWV number, the engine's form template borrows selected proportions or surface material; it does not claim to reproduce the work's historical instrumentation or every sounding event.
@@ -19,11 +19,11 @@ Passacaglia and chaconne are historically related **ostinato forms**: a bass sch
 
 A related rule keeps the *variation layer* honest: `variation_role_ornament_constraint` prevents a variation span that plays the ground role from subdividing below quarter notes — the ground must stay recognizable as a slow line even when restated by another voice.
 
-The Goldberg Variations preserve the Aria's underlying bass and harmonic scheme, while their written bass events can vary in pitch placement and duration. The engine represents that distinction with a dedicated `goldberg_aria_bass_immutable` declaration for each non-coda variation block. Switch the excerpt above the score to hear two variations walk the same scheme:
+In Bach's Goldberg Variations the written bass changes from variation to variation while the scheme underneath it stays. The engine is stricter: every non-coda variation block replays its declared aria-bass events exactly, and `goldberg_aria_bass_immutable` compares every onset, duration and pitch of the replay with the declaration, as well as every bar head. Switch the excerpt above the score to hear how freely Bach's own variations walk the same scheme:
 
 <CounterpointStaff example="bachGroundBass" locale="en" />
 
-The Bach excerpt below shows a return to the passacaglia bass after a variation cycle; it illustrates scheme-level continuity alongside the engine's stricter bar-head carrier check.
+Bach's Passacaglia starts closer to the engine: its first cycles repeat the pedal theme note for note, the same exact repeat the engine's carrier makes. Later variations move or decorate it.
 
 <CounterpointStaff example="bachPassacagliaReturn" locale="en" />
 
@@ -31,9 +31,11 @@ The Bach excerpt below shows a return to the passacaglia bass after a variation 
 
 <CounterpointStaff example="cantusFirmus" locale="en" />
 
-The chorale prelude carries a hymn tune (**cantus firmus**) in long notes while another voice embroiders. `cantus_firmus_immutable` checks each bar's [downbeat](/docs/music-primer#strong-and-weak-beats) against the declared skeleton tone — bar-head pitches are fixed, while eligible within-bar notes may be embellished. The ornament pass therefore keeps cantus bar heads plain; under the `Severe` character the whole cantus line stays plain, while other characters can decorate eligible within-bar tones.
+A **chorale prelude** is an organ piece built on a Lutheran hymn tune, a chorale. Bach's come in several types: the tune in long notes against faster voices (the cantus-firmus type), the tune ornamented in the top voice, and the tune split into phrases that are each treated in imitation (the chorale fugue). The hymn tune, carried in long notes, is the **cantus firmus**.
 
-That is precisely the Orgelbüchlein's plan. In "Ich ruf zu dir" the tune floats untouched above a sixteenth-note inner voice and a murmuring pedal:
+The engine writes the first type and takes its layout from the Schübler chorale "Wachet auf, ruft uns die Stimme" (BWV 645): running figuration on top, the chorale tune in the tenor, a walking bass in quarter notes below. It composes its own hymn-like tune in four-bar phrases, one skeleton tone per bar, rather than quoting a chorale. `cantus_firmus_immutable` checks each bar's [downbeat](/docs/music-primer#strong-and-weak-beats) against the declared skeleton tone and requires the cantus to cover its timeline exactly once. The engine sounds each skeleton tone as a half note at the bar head and fills the rest of the bar with chord tones; the ornament pass keeps cantus bar heads plain, and under the `Severe` character it leaves the whole cantus line unornamented.
+
+Bach's Orgelbüchlein uses other layouts. In "Ich ruf zu dir" the tune sits on top, above a sixteenth-note inner voice and a murmuring pedal:
 
 <CounterpointStaff example="bachCantusFirmus" locale="en" />
 
@@ -89,7 +91,7 @@ Bach's dance movements live on this gesture — the Courante of the first cello 
 
 ## Texture and instrument contracts
 
-The trio sonata's independence contract is the one texture rule whose *target* can be drawn on staves. The violation itself is a property of whole sections, but this — three voices on three rhythmic grids — is the texture the engine scores toward:
+A Bach **organ trio sonata** has three lines of equal weight: one for each hand, on its own keyboard (manual), and one for the feet on the pedal. The two upper lines share and imitate the material as equals over the bass. The trio sonata's independence contract is the one texture rule whose *target* can be drawn on staves. The violation itself is a property of whole sections, but this — three voices on three rhythmic grids — is the texture the engine scores toward:
 
 <CounterpointStaff example="trioIndependence" locale="en" />
 
@@ -100,7 +102,7 @@ The organ trio sonatas are this rule pursued for six works straight. Three bars 
 | Rule | Form | Contract |
 |------|------|----------|
 | `pedal_range_soft_penalty` | organ forms | Pedal notes stay inside the physically playable compass (hard bounds MIDI 12–62; the comfortable C1–D3 target is preferred at scoring time). |
-| `voice_independence_threshold` | trio sonata | The two manual voices plus pedal stay pairwise independent (score ≥ 0.6), measured by rhythmic offset and contrary/oblique motion at note boundaries. A trio sonata whose voices shadow each other has failed at its one job. |
+| `voice_independence_threshold` | trio sonata | Each pair of the three voices is scored at its note boundaries: a boundary counts as independent when only one voice moves, or when both move but not in the same direction. The mean of the three pair scores must be at least 0.6. A trio sonata whose voices shadow each other has failed at its one job. |
 | `section_contrast_required` | fantasia | Adjacent sections differ audibly in density (≥2 notes/bar) or register (≥5 semitones mean pitch) — the fantasia's defining drama of contrasts. |
 | `toccata_archetype_compatible` | toccata | The selected sectional archetype fits the declared character (the `noble` character is rejected for toccata forms at config time; incompatible archetype pairings fail here). |
 

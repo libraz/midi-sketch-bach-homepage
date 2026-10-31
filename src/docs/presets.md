@@ -8,28 +8,28 @@ description: Complete reference tables for all forms, instruments, characters, s
 Complete reference for all configurable presets in MIDI Sketch Bach.
 
 ::: info Reading these tables
-`ID` and `String` are API values. **Voices**, **meter**, **raw natural bars**, **key**, and **character** are musical structure choices. If those terms are new, keep the [Music Primer for Engineers](/docs/music-primer) open while reading this page.
+`ID` and `String` are API values. **Voices**, **meter**, **natural bars**, **key**, and **character** are musical structure choices. If those terms are new, keep the [Music Primer for Engineers](/docs/music-primer) open while reading this page.
 :::
 
 ## Forms Reference
 
 ### All 10 Forms
 
-| ID | Name | String | Category | Default Instrument | Voices | Meter | Raw Natural Bars | Short Output Bars |
-|----|------|--------|----------|--------------------|--------|-------|------------------|-------------------|
-| 0 | Fugue | `"fugue"` | Organ | Organ | 3 | 4/4 | 42 | 44 |
-| 1 | Prelude and Fugue | `"prelude_and_fugue"` | Organ | Organ | 3 | 4/4 | 24 | 24 |
-| 2 | Trio Sonata | `"trio_sonata"` | Organ | Organ | 3 | 4/4 | 16 | 16 |
-| 3 | Chorale Prelude | `"chorale_prelude"` | Organ | Organ | 3 | 4/4 | 16 | 16 |
-| 4 | Toccata and Fugue | `"toccata_and_fugue"` | Organ | Organ | 3 | 4/4 | 32 | 32 |
-| 5 | Passacaglia | `"passacaglia"` | Organ | Organ | 3 | 3/4 | 24 | 24 |
-| 6 | Fantasia and Fugue | `"fantasia_and_fugue"` | Organ | Organ | 3 | 4/4 | 32 | 32 |
-| 7 | Cello Prelude | `"cello_prelude"` | Solo | Cello | 1 | 4/4 | 8 | 8 |
-| 8 | Chaconne | `"chaconne"` | Solo | Violin | 3 | 3/4 | 16 | 16 |
-| 9 | Goldberg Variations | `"goldberg_variations"` | Variation | Harpsichord | 3 | 4/4 | 20 | 20 |
+| ID | Name | String | Category | Default Instrument | Voices | Meter | Natural Bars | Grid | Min Bars |
+|----|------|--------|----------|--------------------|--------|-------|--------------|------|----------|
+| 0 | Fugue | `"fugue"` | Organ | Organ | 3 | 4/4 | 44 | 4 | 20 |
+| 1 | Prelude and Fugue | `"prelude_and_fugue"` | Organ | Organ | 3 | 4/4 | 24 | 4 | 24 |
+| 2 | Trio Sonata | `"trio_sonata"` | Organ | Organ | 3 | 4/4 | 16 | 4 | 8 |
+| 3 | Chorale Prelude | `"chorale_prelude"` | Organ | Organ | 3 | 4/4 | 16 | 4 | 8 |
+| 4 | Toccata and Fugue | `"toccata_and_fugue"` | Organ | Organ | 3 | 4/4 | 32 | 4 | 16 |
+| 5 | Passacaglia | `"passacaglia"` | Organ | Organ | 3 | 3/4 | 24 | 8 | 16 |
+| 6 | Fantasia and Fugue | `"fantasia_and_fugue"` | Organ | Organ | 3 | 4/4 | 32 | 4 | 16 |
+| 7 | Cello Prelude | `"cello_prelude"` | Solo | Cello | 1 | 4/4 | 8 | 4 | 8 |
+| 8 | Chaconne | `"chaconne"` | Solo | Violin | 3 | 3/4 | 16 | 4 | 8 |
+| 9 | Goldberg Variations | `"goldberg_variations"` | Variation | Harpsichord | 3 | 4/4 | 20 | 4 | 12 |
 
 ::: info Bar counts
-"Raw Natural Bars" is the form's base length before snapping. `scale` multiplies that value (~1x/2x/3x/4x), then the result snaps to the form's bar grid. Fugue's raw 42 bars therefore produce 44 bars with `scale: "short"`. `targetBars: 0` uses `scale`; a positive `targetBars` overrides it. See [Option Relationships](/docs/option-relationships) for the accepted range and snapping caveat. Goldberg's `scale: "full"` is a special complete 128-bar layout rather than 20 × 4 = 80 bars.
+**Natural Bars** is the length of `scale: "short"`. Other scales multiply it by 2, 3 or 4. The result is rounded to the nearest multiple of **Grid** (ties round up) and clamped to **Min Bars** and 128. `targetBars: 0` uses `scale`; a positive `targetBars` replaces the multiplied value and goes through the same rounding and clamping. See [Scale Modes](#scale-modes) for the resulting bar counts and [Option Relationships](/docs/option-relationships#scale-and-targetbars) for the rules.
 :::
 
 ::: tip Natural bars are not seconds
@@ -53,17 +53,17 @@ The Goldberg Variations form uses an immutable bass event sequence as its engine
 :::
 
 ::: details BWV References by Form
-| Form | Notable Bach Works |
-|------|-------------------|
-| Fugue | BWV 578 (G minor "Little" Fugue), BWV 542/2 |
-| Prelude and Fugue | BWV 532, 541, 548, 846--893 (Well-Tempered Clavier) |
+| Form | After the manner of |
+|------|---------------------|
+| Fugue | Strict three-voice fugue; no single model work |
+| Prelude and Fugue | BWV 532, 548 |
 | Trio Sonata | BWV 525--530 (Six Trio Sonatas) |
-| Chorale Prelude | BWV 599--644 (Orgelbüchlein), BWV 651--668 |
-| Toccata and Fugue | [BWV 565 (D minor; traditionally attributed, authorship debated)](https://www.bachvereniging.nl/en/bwv/bwv-565), BWV 540 |
+| Chorale Prelude | BWV 645 (Schübler Chorales) |
+| Toccata and Fugue | [BWV 565 (D minor; traditionally attributed, authorship debated)](https://www.bachvereniging.nl/en/bwv/bwv-565) |
 | Passacaglia | BWV 582 (C minor) |
 | Fantasia and Fugue | BWV 537, 542 |
-| Cello Prelude | BWV 1007--1012 (Cello Suites) |
-| Chaconne | BWV 1004/5 (Partita No. 2 in D minor) |
+| Cello Prelude | BWV 1007 (Cello Suite No. 1) |
+| Chaconne | BWV 1004 (Partita No. 2 in D minor) |
 | Goldberg Variations | BWV 988 |
 :::
 
@@ -76,7 +76,7 @@ The Goldberg Variations form uses an immutable bass event sequence as its engine
 | 2 | Piano | `"piano"` | 0 | Acoustic Grand Piano | Goldberg Variations (9) |
 | 3 | Violin | `"violin"` | 40 | Violin | Chaconne (8) |
 | 4 | Cello | `"cello"` | 42 | Cello | Cello Prelude (7) |
-| 5 | Guitar | `"guitar"` | 24 | Nylon Guitar | -- |
+| 5 | Guitar | `"guitar"` | 24 | Nylon Guitar | Reserved; no form accepts it |
 
 ::: info Instrument does not decide the composition
 The `instrument` selects MIDI sound, playable range, and ornament density. It does not change voice count, meter, form layout, or validator rules; those come from `form`.
@@ -101,17 +101,29 @@ The character parameter affects the melodic profile of the fugue subject or prim
 
 ## Scale Modes
 
-`scale` multiplies the form's natural length. `targetBars: 0` uses `scale`, while a positive `targetBars` overrides it. Goldberg's `scale: "full"` when no positive `targetBars` is supplied selects the complete compressed 128-bar layout.
+`scale` multiplies the form's natural length. `targetBars: 0` uses `scale`, while a positive `targetBars` overrides it.
 
-| ID | Name | String | Approximate Length |
-|----|------|--------|--------------------|
-| 0 | Short | `"short"` | ~1x natural (default) |
-| 1 | Medium | `"medium"` | ~2x natural |
-| 2 | Long | `"long"` | ~3x natural |
-| 3 | Full | `"full"` | ~4x natural; Goldberg uses its complete 128-bar layout |
+| ID | Name | String | Multiplier |
+|----|------|--------|------------|
+| 0 | Short | `"short"` | 1x (default) |
+| 1 | Medium | `"medium"` | 2x |
+| 2 | Long | `"long"` | 3x |
+| 3 | Full | `"full"` | 4x; Goldberg uses its complete 128-bar layout |
 
-::: tip
-The actual output length depends on each form's natural length (see the Forms Reference table above): the same `scale` produces different bar counts for different forms because each scales from its own natural length. For `targetBars` semantics, accepted range, and output clamping, see [Option Relationships](/docs/option-relationships).
+Resolved bar counts per form, measured from the engine:
+
+| Form | `short` | `medium` | `long` | `full` |
+|------|---------|----------|--------|--------|
+| `fugue` | 44 | 88 | 124 | 128 |
+| `prelude_and_fugue` | 24 | 48 | 72 | 96 |
+| `trio_sonata`, `chorale_prelude`, `chaconne` | 16 | 32 | 48 | 64 |
+| `toccata_and_fugue`, `fantasia_and_fugue` | 32 | 64 | 96 | 128 |
+| `passacaglia` | 24 | 48 | 72 | 96 |
+| `cello_prelude` | 8 | 16 | 24 | 32 |
+| `goldberg_variations` | 20 | 40 | 60 | 128 |
+
+::: tip Why a fugue's long is 124
+3 × 44 = 132 and 4 × 44 = 176 both exceed the 128-bar cap. So the scales stay distinct, `long` drops one grid step below the cap instead of also resolving to 128. Goldberg's `full` is the complete layout of the aria, all 30 variations and the aria da capo, not 4 × 20.
 :::
 
 ## Key Reference
@@ -141,10 +153,10 @@ All keys work with both `isMinor: false` (major) and `isMinor: true` (minor).
 
 ## Default Mapping
 
-Cross-reference of form defaults (voices and meter are fixed by the form; BPM defaults to 100 unless you set it):
+Cross-reference of form defaults (voices and meter are fixed by the form; BPM defaults to 100 unless you set it). `short` bars equal the natural length:
 
-| Form | Instrument | Voices | Meter | Short Output Bars |
-|------|-----------|--------|-------|-------------------|
+| Form | Instrument | Voices | Meter | `short` Bars |
+|------|-----------|--------|-------|--------------|
 | Fugue | Organ (0) | 3 | 4/4 | 44 |
 | Prelude and Fugue | Organ (0) | 3 | 4/4 | 24 |
 | Trio Sonata | Organ (0) | 3 | 4/4 | 16 |

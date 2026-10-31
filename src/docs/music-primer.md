@@ -30,22 +30,37 @@ For most local rules, the validator asks three things: which voices are sounding
 
 ## Reading the Staff Figures
 
-Every figure in the course is a small two-stave score. You do not need fluent notation reading — five conventions cover everything:
+Every figure in the course is a small score with two or three staves. You do not need fluent notation reading — five conventions cover everything:
 
-1. **Vertical position is pitch.** Higher on the staff means higher pitch. The upper staff is the higher voice, the lower staff the lower voice.
+1. **Vertical position is pitch.** Higher on the staff means higher pitch. The upper staff is the higher voice, the lower staff the lower voice; the clef at the start of each staff says which pitch each line stands for (next section).
 2. **Left to right is time.** Notes aligned vertically sound at the same moment — that vertical pair is what "interval" rules inspect.
 3. **The note shape is the duration.** A hollow head with no stem is a whole note; hollow with a stem is a half note; filled is a quarter; filled with a flag or beam is an eighth.
 4. **Symbols before a note bend its pitch.** A sharp (♯) raises the note one semitone, a flat (♭) lowers it one, a natural (♮) cancels a previous alteration.
 5. **Colors and marks are analysis, not music.** Red marks a violation, amber a scoped or conditional sonority, green a correct resolution. Rings, boxes, arrows, and brackets show where the validator is looking.
 
-| Duration | Beats (in 4/4) | In event JSON |
-|----------|----------------|---------------|
+| Duration | Beats (quarter = 1) | In event JSON |
+|----------|---------------------|---------------|
 | Whole note | 4 | `duration: 1920` |
 | Half note | 2 | `duration: 960` |
 | Quarter note | 1 | `duration: 480` |
 | Eighth note | 1/2 | `duration: 240` |
+| Sixteenth note | 1/4 | `duration: 120` |
+
+A **dot** after a note multiplies its length by 1.5: a dotted half lasts 3 beats (1440 ticks), a dotted quarter 1.5 (720). A **rest** is a silence with the same set of durations; the event JSON has no rest events, only gaps between notes.
 
 A **tie** is a curved line joining two notes of the same pitch: they sound as one continuous note held across the boundary. Suspensions (course chapter 3) depend on this — a note is *held over* while the harmony changes underneath it.
+
+## Clefs and Octave Numbers
+
+A staff has five lines, and on its own it does not say which pitch each line is. The **clef** at its left edge fixes that. The **treble clef** (𝄞) curls around the line for G4; the **bass clef** (𝄢) puts its two dots around the line for F3. Notes too high or too low for the staff get short **ledger lines** of their own.
+
+Pitches are named with a letter and an **octave number**: C4 is **middle C** (MIDI 60), and the number goes up by one at each C, so the B just below C4 is B3 and the D just above it is D4. Each octave is 12 MIDI numbers, so `pitch / 12 - 1` (integer division) gives the octave number. Middle C sits on one ledger line between the two staves: below the treble staff, above the bass staff.
+
+![The octave-number ladder from C2 to C6 with MIDI numbers, and middle C written on a ledger line in both the treble and the bass clef](/images/cp-clefs-octaves.svg)
+
+<CounterpointStaff example="clefsMiddleC" locale="en" />
+
+The course text names notes this way too: "G4 over C3" means the G above middle C against the C an octave below it.
 
 ## Notes, Beats, and Bars
 
@@ -64,9 +79,12 @@ The validator assigns three levels: **Strong**, **Medium**, and **Weak**. A **st
 | Meter | Strong | Medium | Weak |
 |-------|--------|--------|------|
 | 4/4 | beat 1 | beat 3 | beats 2 and 4, plus subdivisions |
+| 2/4, 2/2, 3/8, and 3/4 outside a Sarabande | beat 1 | none | every other beat and subdivision |
 | Compound meter (6/8, 9/8, 12/8) | first dotted pulse | later dotted pulses | the intervening eighth-note subdivisions |
 | Sarabande 3/4 | beat 1 | beat 2 | beat 3 and subdivisions |
 | Longer even simple meter | beat 1 | midpoint of the bar | other beats and subdivisions |
+
+In an ordinary 3/4 bar, then, beats 2 and 3 are both weak: the downbeat is the only structural accent.
 
 The implementation reduces that hierarchy to one predicate for the rules:
 
@@ -141,10 +159,28 @@ Degree numbers turn real scores into readable data. The opening bar of the C maj
 
 ## Chord and Harmony
 
-A **chord** is a group of notes understood as one vertical sonority. A C major triad contains C, E, and G — its **root**, **third**, and **fifth**. **Harmony** is the sequence of chords over time.
+A **chord** is a group of notes understood as one vertical sonority. A C major triad contains C, E, and G — its **root**, **third**, and **fifth**. A **seventh chord** adds a fourth note a seventh above the root: G-B-D-F is G7, the dominant seventh in C major. **Harmony** is the sequence of chords over time.
 
 ::: info Chord tone and non-chord tone
 A **chord tone** belongs to the active chord. In C major, C, E, and G are chord tones. A **non-chord tone** does not belong to the chord; it can still be valid when it behaves as a passing tone, suspension, or other controlled tension.
+:::
+
+### Chord positions
+
+The same triad can stand on any of its three notes. Which note is in the bass sets the chord's **position**:
+
+<CounterpointStaff example="chordInversions" locale="en" />
+
+| Position | Bass note (C triad) | Figures | Intervals above the bass |
+|----------|---------------------|---------|--------------------------|
+| Root position | C | 5/3 | third and fifth |
+| First inversion | E | 6 | third and sixth |
+| Second inversion | G | 6/4 | fourth and sixth |
+
+The figures are the intervals above the bass, the shorthand of Baroque figured bass. The 6/4 contains a fourth over the bass, which is why it is the unstable position. Its most common job is the **cadential 6/4**: the tonic triad sounding over the dominant bass on a strong beat (C-E over G in C major), whose sixth and fourth then fall to the fifth and third of V over the same bass. It is really a decorated dominant chord.
+
+::: info "Inversion" means three different things
+**Interval inversion** flips two notes so the lower one goes up an octave: a third becomes a sixth, a fifth a fourth. **Chord inversion** puts a note other than the root in the bass (above). **Melodic inversion** turns a line upside down, so every step up becomes a step down (chapter 2's Goldberg canons, chapter 6's fugal devices). Invertible counterpoint (chapter 2) is built on the first meaning.
 :::
 
 ## Interval and Degree
@@ -179,7 +215,7 @@ name       P1  m2  M2  m3  M3  P4  A4/d5  P5  m6  M6  m7  M7  P8
 Four things worth noticing:
 
 - **P1 (unison)** is two voices on the same pitch — distance zero.
-- **6 semitones** has two spellings, `A4` and `d5`. Either way it is the **tritone** — three whole tones, the F-to-B distance, the one interval that is dissonant no matter how you name it.
+- **6 semitones** has two spellings, `A4` and `d5`. Either way it is the **tritone**: three whole tones, the F-to-B distance, and dissonant under both spellings.
 - **Other counts are ambiguous too**: 9 semitones is usually a major sixth but can be spelled as a diminished seventh (`d7`); 3 is a minor third or an augmented second (`A2`). MIDI cannot tell spellings apart. In the one case where the difference changes a verdict — `A2` is a forbidden melodic leap, `m3` is fine — the validator reconstructs the spelling from the key's scale degrees (course chapter 4).
 - **Compound intervals add 12**: `M10` = `M3` + octave (16 semitones). The validator classifies intervals mod 12, so a tenth behaves like a third.
 
@@ -207,14 +243,16 @@ When two voices move from one note to the next, their relationship is called **m
 
 | Term | Meaning |
 |------|---------|
-| Parallel motion | Both voices move in the same direction by the same interval type. |
-| Similar motion | Both voices move in the same direction, but not necessarily by the same size. |
+| Parallel motion | Both voices move in the same direction and keep the same vertical interval number (a sixth to a sixth, a fifth to a fifth). |
+| Similar motion | Both voices move in the same direction, and the interval between them changes. |
 | Contrary motion | The voices move in opposite directions. |
 | Oblique motion | One voice holds while another moves. |
 
 ::: tip Motion is about pairs of time steps
 A single vertical fifth is not automatically a problem. A parallel fifth needs two snapshots: the previous interval and the current interval are both fifths, and both voices moved in the same direction.
 :::
+
+The engine takes those snapshots at **union onsets**: the sorted list of every tick at which any voice starts a note. Each voice pair is compared at consecutive union onsets, so a voice that holds a long note still takes part, sounding the same pitch at each onset.
 
 ## Cadence
 
@@ -251,6 +289,8 @@ Some forms contain material the engine treats as fixed.
 | Pedal point | A held or repeated bass note while harmony changes above it. |
 
 Fixed carrier lines and their default supporting material are marked as `"material"` in event data. Notes emitted by the opt-in scored search (currently the Passacaglia free-counterpoint path) are marked as `"compose"`, and decorative post-pass notes are marked as `"ornament"`.
+
+That source label decides how the validator treats a finding, because validation runs at two points. During **Generation**, a finding whose notes are all `Material` or `Ornament` is counted but exempted: the composer cannot repair fixed input. The **FinalScore** pass audits every source again; findings on authored material are recorded as information, and the form's vertical budget decides whether the rest close the form. The course chapters refer to this as the validation lifecycle.
 
 ## Where to Go Next
 

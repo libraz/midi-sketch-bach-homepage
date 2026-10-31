@@ -34,8 +34,8 @@ The pipeline is:
 3. **Candidate Search** — dispatch each span; all default shipped spans replay authored carrier material verbatim.
 4. **Generation Validation & Initial Renderer** — accumulate counterpoint and structure failures, then render the assembled voices to initial tracks.
 5. **Ornament** — apply deterministic ornaments to eligible notes.
-6. **Final Validation & Expression** — run `FinalScore` and the form budget, apply velocity, save the notated snapshot, apply articulation, re-render, then add CC 7/CC 11 and tempo events.
-7. **MIDI & Event Export** — transpose pitches into the output key and emit the Standard MIDI File and public event data.
+6. **Compass Placement, Final Validation & Expression** — place the score in the instrument's compass by whole-octave moves, run `FinalScore` and the form budget, apply velocity, save the notated snapshot, apply articulation, re-render, then add CC 7/CC 11 and tempo events.
+7. **MIDI & Event Export** — transpose pitches into the output key, add the placement's octave shift, and emit the Standard MIDI File and public event data.
 
 The scored search branch is off by default and contributes no notes to default output. `--free-counterpoint` reroutes only `passacaglia` V1 (`voice == 1`); other forms report that free counterpoint is unavailable.
 
@@ -55,17 +55,17 @@ Structure follows a fixed design arc — **establish → develop → climax (at 
 
 The form director handles several layout families:
 
-- **Fugal** (`fugue`, `prelude_and_fugue`, `toccata_and_fugue`, `fantasia_and_fugue`) — subject/answer entries with episodes.
+- **Fugal** (`fugue`, `prelude_and_fugue`, `toccata_and_fugue`, `fantasia_and_fugue`) — subject/answer entries. Episodes between the entries appear only in `fugue` and `prelude_and_fugue`; the fugue tails of the toccata and fantasia use figuration instead.
 - **Ground-bass variation** (`passacaglia`, `chaconne`, `goldberg_variations`) — an immutable bass with successive variation cycles; the natural 20-bar Goldberg layout contains the aria and four variations, while the full 128-bar layout contains the aria, all thirty variations, and the aria da capo. `passacaglia`/`chaconne` run their cycles in 3/4.
 - **Cantus firmus** (`chorale_prelude`) — a fixed chorale line with a figuration voice and independent bass.
 - **Linear / figural** (`trio_sonata`, `cello_prelude`) — interacting or continuous figuration.
 
 ## Determinism
 
-For an explicit non-zero seed, the same config and seed produce byte-identical output. With `seed: 0`, the runtime chooses a new seed. Composition and validation run internally in C. Output serialization applies the requested key and any output-octave shift to both the MIDI file and the pitches returned by `getEvents()`. The lower-level `generated.v1` artifact retains the internal C pitches and the notated durations captured before articulation.
+For an explicit non-zero seed, the same config and seed produce byte-identical output. With `seed: 0`, the runtime chooses a new seed. Composition and validation run internally in C. Output serialization applies the requested key and any output-octave shift to both the MIDI file and the pitches returned by `getEvents()`. The lower-level `generated.v1` artifact retains the internal C-frame pitches and the notated durations captured before articulation. Compass placement reads the requested key, so whole-octave displacements inside that frame can differ between keys.
 
 ::: info Two event representations
-Use `getEvents()` when you need the notes as they sound in the selected output key, including articulated playback durations. Use `generated.v1` for internal diagnostics whose pitches and notated durations must stay comparable across keys.
+Use `getEvents()` when you need the notes as they sound in the selected output key, including articulated playback durations. Use `generated.v1` for internal diagnostics that need the composed-frame pitches and the notated durations.
 :::
 
 ## WASM Integration

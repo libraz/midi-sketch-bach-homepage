@@ -42,6 +42,19 @@ await init()
 const generator = new BachGenerator()
 ```
 
+## WASM を自分でビルドする
+
+ライブラリは、C++ エンジンの WebAssembly ビルドと小さな JavaScript ラッパーでできています。ソースから両方を作るには次のようにします。
+
+```bash
+git clone https://github.com/libraz/midi-sketch-bach.git
+cd midi-sketch-bach
+yarn install
+yarn build   # emcmake + cmake で build-wasm/ にビルドし、続いて JS バンドルを作る
+```
+
+Makefile から `make wasm` でも同じ結果になります。成果物は `dist/` に出力され、`index.mjs`、`index.cjs`、`index.d.ts`、`bach.js`、`bach.wasm` が入ります。[Emscripten](https://emscripten.org/)（`emcmake` が `PATH` にあること）、CMake 3.15 以降、Node.js、Yarn が必要です。
+
 ## ネイティブ CLI
 
 npm パッケージはコマンドライン実行ファイルを提供しません。ソースからネイティブ CLI をビルドします。
@@ -79,6 +92,10 @@ Node.jsではWASM ファイルは自動的に解決されます。ブラウザ�
 
 ## バンドラーの設定
 
+::: warning 未検証の設定例
+以下の 2 つは、`.wasm` アセットを読み込むときの一般的な出発点です。このパッケージでの動作は確認していないため、設定の足がかりとして扱ってください。
+:::
+
 ### Vite
 
 Vite プロジェクトでは、WASM ファイルが正しく配信されるように設定します。
@@ -108,6 +125,7 @@ module.exports = {
 ## システム要件
 
 - **Node.js**: 16.0以降
-- **ネイティブ CLI のビルド**: Make、CMake、C++17 コンパイラ
+- **ネイティブ CLI のビルド**: Make、CMake 3.15 以降、C++17 コンパイラ
+- **WASM の自前ビルド**: 上記に加えて Emscripten と Yarn
 - **ブラウザ**: WebAssembly対応の現代的なブラウザ（Chrome、Firefox、Safari、Edge）
 - **JavaScript/WASM パッケージ**: ネイティブの実行時依存関係なし

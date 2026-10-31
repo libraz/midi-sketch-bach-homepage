@@ -8,7 +8,7 @@ Documentation and live demo site for [MIDI Sketch Bach](https://github.com/libra
 
 - **Live demo** — generate and play Bach-style pieces in the browser via WebAssembly
 - **Documentation** (English / Japanese) — getting started, JavaScript API, CLI, musical forms, presets
-- **Counterpoint course** — a 7-chapter course covering the 60 validator rules the engine enforces, with playable staff notation examples
+- **Counterpoint course** — a 7-chapter course covering the 61 validator rules the engine enforces, with playable staff notation examples
 
 Built with [VitePress](https://vitepress.dev/), Vue 3, [VexFlow](https://www.vexflow.com/) (staff notation), and [smplr](https://github.com/danigb/smplr) (playback).
 

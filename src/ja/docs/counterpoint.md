@@ -11,6 +11,10 @@ MIDI Sketch Bach では、対位法は雰囲気づくりの説明文ではあり
 本文中でも各規則はその場で説明しますが、基本語として **声部**、**小節**、**和音**、**音程**、**5度**、**終止**、**拍節アクセント**が出てきます。最初の土台——五線譜の読み方と、拍子が強・中・弱の位置をどう決めるか——は[エンジニアのための音楽用語入門](/ja/docs/music-primer)にまとめています。
 :::
 
+## 対象読者と学び方
+
+このコースは、検証器がなぜその楽句を拒否するのかを知りたい開発者と音楽家のためのものです。楽譜が読めなくても進められます。章は順に読んでください。第1〜3章は一瞬の声部間の関係、第4章は各声部を一本の旋律として見る話、第5〜7章は和声、フーガの構造、形式ごとの契約です。読み終えると、失敗レポートのルール ID から音楽上の理由を説明でき、指摘された音を見つけられるようになります。
+
 ## なぜルール一覧ではなくコースなのか
 
 `parallel_fifth` のようなルール IDは、音楽的な推論の連鎖の*終点*です。「これが禁則なのは二つの声部が一つに溶けて聞こえるからで、それが問題なのは、対位法が独立した複数の旋律を同時に鳴らす技法だからだ」——この連鎖を遡って読めるようになると、検証レポートは恣意的な拒絶ではなく、読める文章になります。コースはこの連鎖を順番にたどります。
@@ -20,7 +24,7 @@ MIDI Sketch Bach では、対位法は雰囲気づくりの説明文ではあり
 | [1. 音程と協和](/ja/docs/counterpoint/intervals) | 同時に鳴る2音の分類——完全協和・不完全協和・不協和、そして両義的な4度 | すべての垂直ルールの土台 |
 | [2. 声部の運動と並行禁則](/ja/docs/counterpoint/motion) | 4種類の相対運動。同方向と反行の完全音程検査。隠伏完全音程、声部交差、間隔、転回対位法 | `parallel_fifth`, `parallel_octave`, `anti_parallel_perfect`, `battuta`, `hidden_parallel_fifth`, `hidden_parallel_octave`, `voice_crossing`, `spacing_adjacent_voices_within_octave`, `invertible_at_octave` |
 | [3. 不協和音の扱い](/ja/docs/counterpoint/dissonance) | 構造的アクセントは和声音を要求し、弱い位置は経過音・刺繍音を許す。4種類の掛留 | `strong_beat_dissonance`, `vertical_dissonance`, `unprepared_dissonance`, `suspension_preparation`, `suspension_preparation_duration`, `suspension_metrical_accent`, `suspension_resolution_step_down`, `suspension_interval`, `suspension_seventh_sixth` |
-| [4. 旋律の書法](/ja/docs/counterpoint/melody) | 各声部を一本の旋律として評価する。禁止される跳躍、跳躍の回復、導音の義務 | `augmented_melodic`, `diminished_melodic`, `tritone_melodic`, `consecutive_leaps`, `leading_tone_resolution`, `voice_range_integrity` |
+| [4. 旋律の書法](/ja/docs/counterpoint/melody) | 各声部を一本の旋律として評価する。禁止される跳躍、跳躍の回復、和声が決める導音の義務 | `augmented_melodic`, `diminished_melodic`, `tritone_melodic`, `consecutive_leaps`, `leading_tone_resolution`, `voice_range_integrity` |
 | [5. 調性の文法](/ja/docs/counterpoint/tonality) | 7種類の終止、傾向音の重複禁止、対斜、副次ドミナント、ピボット転調 | `cadence_voice_leading`, `doubling_no_leading_tone`, `doubling_no_seventh`, `cross_relation`, `secondary_dominant_resolution`, `modulation_pivot_chord_required` |
 | [6. フーガの技法](/ja/docs/counterpoint/fugue) | 主唱と応唱、対主題、嬉遊部とゼクエンツ、模倣、ストレッタ、保続音 | `tonal_answer_dominant_mapping`, `countersubject_continuous`, `countersubject_invertible`, `episode_motif_derived`, `sequence_pattern_consistency`, `imitation_entry_match`, `imitation_entry_realization`, `middle_entry_in_related_key`, `stretto_overlap_valid`, `pedal_point_tonic_or_dominant` |
 | [7. 形式固有の制約](/ja/docs/counterpoint/form-constraints) | 不変の固執低音と定旋律、フィグレーションの和声、独奏弦の暗示声部、フレーズの周期、テクスチュアの契約 | `ground_bass_immutable`, `passacaglia_ground_immutable`, `cantus_firmus_immutable`, `variation_role_ornament_constraint`, `figuration_harmonic_consistency`, `toccata_archetype_compatible`, `implicit_voice_counterpoint`, `arpeggio_no_parallel_perfect`, `phrase_periodicity_4_or_8_bar`, `anacrusis_consistent`, `pedal_range_soft_penalty`, `voice_independence_threshold`, `section_contrast_required` |
@@ -68,7 +72,7 @@ MIDI Sketch Bach では、対位法は雰囲気づくりの説明文ではあり
 | 種別 | 意味 | 使うルール |
 |------|------|------------|
 | `MusicalFail` | 対位法・和声の契約違反。ほぼすべてのルールの既定値。 | 並行・不協和・旋律・重複・フーガ・フレーズ・テクスチュアの各ルール |
-| `StructuralFail` | 形式の構造的な約束が破られた。 | `ground_bass_immutable`, `passacaglia_ground_immutable`, `goldberg_aria_bass_immutable`, `cantus_firmus_immutable`。`cadence_voice_leading` も終止レイアウト自体が破綻している場合はこちら |
+| `StructuralFail` | 形式の構造的な約束が破られた。 | `ground_bass_immutable`, `passacaglia_ground_immutable`, `goldberg_aria_bass_immutable`, `cantus_firmus_immutable`, `imitation_entry_realization`, `imitation_entry_match`（宣言の不備のみ）、宣言との整合の各ルール。`cadence_voice_leading` も終止レイアウト自体が破綻している場合はこちら。[検証器ルール一覧](/ja/docs/validator-rules)も参照 |
 | `ConfigFail` | リクエスト自体が不正（作曲前に報告される）。 | 設定の検証。対位法ルールではない |
 
 ::: tip 実用的なメンタルモデル
@@ -101,7 +105,7 @@ jq '[.notes[] | select(.span_id == 17) | .index]' piece.provenance.json
 jq '.notes[42] | {start_tick, pitch, voice}' piece.generated.json
 ```
 
-4分音符 480 tick（ファイルの `ticks_per_beat` フィールド）、1小節4拍なら、`start_tick / 1920` が0始まりの小節番号です。tick 26880 の音は第15小節の頭に乗るため、構造的アクセントです。4/4 では3拍目も `strong_beat_dissonance`（第3章）が検査する構造的アクセントになります。
+4分音符 480 tick（ファイルの `ticks_per_beat` フィールド）、1小節4拍なら、`start_tick / 1920` が0始まりの小節番号です。tick 26880 の音は0始まりの小節番号では14、楽譜上の番号では第15小節の頭に乗るため、構造的アクセントです。4/4 では3拍目も `strong_beat_dissonance`（第3章）が検査する構造的アクセントになります。
 
 **4. 鎖を逆向きに読む。** ここから先はコースがデコーダになります。`parallel_fifth`（第2章）なら、印の付いた音の組を*直前の*組と比べます——両声部が同じ方向へ動き、縦の音程がどちらも完全5度だったはずです——そして終止と出自の適用範囲を確認します。`anti_parallel_perfect` と `battuta` は反行を別に検査します。`strong_beat_dissonance`（第3章）なら、その構造的アクセントの音は宣言された和声の和音構成音か? 各章末に同じ形で置いてある表——ルール・FailKind・免除——は、まさにこの逆引きのためにあります。
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 396" width="960" height="396" role="img" aria-labelledby="ttl dsc">
   <title id="ttl">The four layout families</title>
-  <desc id="dsc">Four rows, each showing one layout family as three voice lanes across the bars of a piece. Fugal layouts stagger theme entries and put episodes between them. Ground-bass layouts repeat one frozen bass under upper voices that are rewritten each cycle. Cantus firmus layouts hold long fixed tones in the middle with busy figuration above and an independent bass below. Linear layouts trade material between two upper voices over a continuously running line.</desc>
+  <desc id="dsc">Four rows, each showing one layout family as three voice lanes across the bars of a piece. Fugal layouts stagger theme entries; fugue and prelude_and_fugue put episodes between them, while the toccata and fantasia fugue tails use figuration. Ground-bass layouts repeat one frozen bass under upper voices that are rewritten each cycle. Cantus firmus layouts hold long fixed tones in the middle with busy figuration above and an independent bass below. Linear layouts trade material between two upper voices over a continuously running line.</desc>
 
   <style>
     .bg    { fill:#f7f5f1 }
@@ -47,7 +47,7 @@
   <text class="h" x="38" y="66">Fugal</text>
   <text class="s" x="38" y="82">fugue, prelude_and_fugue,</text>
   <text class="s" x="38" y="94">toccata_and_fugue, fantasia_and_fugue</text>
-  <text class="s" x="38" y="108">staggered entries, episodes between them</text>
+  <text class="s" x="38" y="108">staggered entries; episodes in the first two</text>
   <rect class="card" x="316" y="57" width="114" height="13" rx="3"/>
   <rect class="alt"  x="468" y="57" width="76"  height="13" rx="3"/>
   <rect class="card" x="582" y="57" width="114" height="13" rx="3"/>

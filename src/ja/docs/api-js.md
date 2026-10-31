@@ -79,7 +79,7 @@ generator.generate({
 ::: warning 厳格な検証
 無効な `form`、`key`、`character`、`instrument`、`scale` の値、および範囲外の `bpm`（0 または 40--200 以外）は、既定へ暗黙的に代替せず**エラーを投げます**。禁止された性格と形式の組み合わせ、および楽器と形式の組み合わせ（[オプション関係](/ja/docs/option-relationships#性格と形式)を参照）も例外を投げます。
 
-エラー文字列は失敗ごとに異なります。たとえば `Invalid BPM (must be 0 or 40-200)` や `Incompatible instrument for this form` です。作曲器自身が対位法の検証に失敗した場合は、[`getDiagnostic()`](#getdiagnostic) で規則単位の詳細を取得してください。
+エラー文字列は失敗ごとに異なり、先頭に `Generation failed:` が付きます。たとえば `Invalid BPM (must be 0 or 40-200)` や `Incompatible instrument for this form` です。作曲器自身が対位法の検証に失敗した場合は、[`getDiagnostic()`](#getdiagnostic) で規則単位の詳細を取得してください。`generate()` は呼ぶたびに前の結果を破棄するため、失敗した後は結果用のゲッターが例外を投げます（[呼び出し後に各ゲッターが返すもの](#呼び出し後に各ゲッターが返すもの)を参照）。
 :::
 
 ### `getMidi()`
@@ -109,7 +109,7 @@ console.log(events.tracks)           // TrackDataの配列
 ```
 
 ::: info イベントのピッチは MIDI 出力と一致する
-エンジンは内部的に C で作曲した後、指定された調と楽器の音域に合わせたオクターブシフトを `getEvents()` のピッチと `getMidi()` の `.mid` ファイルに適用します。`getEvents()` と `getMidi()` は、キャラクターに応じたアーティキュレーション後の再生時の長さも使います。内部 C のピッチとアーティキュレーション前の記譜上の長さが必要な場合は `getGenerated()` を使ってください。
+`getEvents()` と `getMidi()` は同じ演奏内容を表します。出力調のピッチと、アーティキュレーション後の長さです。エンジン内部のピッチと記譜上の長さが必要な場合は [`getGenerated()`](#getgenerated) を使ってください。
 :::
 
 ::: warning `bpm` だけでは時刻を決められない
@@ -120,11 +120,7 @@ console.log(events.tracks)           // TrackDataの配列
 
 ### `getGenerated()`
 
-`generated.v1` ドキュメントを返します。再生用ではなく、採点や解析に使うためのインデックス参照可能なフラットなノート列です。
-
-`getEvents()` とは異なり、ノートのピッチは出力用の移調前にエンジン内部の C で記録されます。
-
-ノートの長さは、キャラクターに応じたアーティキュレーション前に保存された記譜上のスナップショットです。`FinalScore` 検証とテクスチュア指標はこのスナップショットを使い、`getEvents()` と `getMidi()` は短くなった再生時の長さを使います。
+`generated.v1` ドキュメントを返します。再生用ではなく、採点や解析に使うための、インデックスで参照できるフラットなノート列です。
 
 ```js
 const generated = generator.getGenerated()
@@ -134,60 +130,46 @@ console.log(generated.notes[0])
 // { index, start_tick, duration, pitch, voice, velocity }
 ```
 
-**戻り値**: `GeneratedData`。生成が一度も成功していない場合は例外を投げます。
+**戻り値**: `GeneratedData`。直近の `generate()` が成功していない場合は例外を投げます。
 
-### `generated.v1` のワイヤーフィールド
+`getEvents()` と `getGenerated()` は、同じノートを2つの座標系で表したものです。
 
-`getGenerated()` はパース済みの `generated.v1` オブジェクトを返します。ルートの必須フィールドは `schema_version`、`ticks_per_beat`、`duration_ticks`、`notes`、`counterpoint_observations`、`informational_findings`、`wave_veto` です。`tempos` は任意で、エクスポーターがテンポマップを受け取った場合に現れます。`info` も任意で、利用できる場合に主題の特徴量、ストリーム分離、テクスチュア指標などの生成時メトリクスを持ちます。[generated.v1 スキーマ](https://github.com/libraz/midi-sketch-bach/blob/973659e705915c2178d72663d5a65ab95d3cae4b/schema/generated.v1.json)がワイヤー契約であり、`info` はメトリクスの種類が任意であるため、意図的に開いたオブジェクトです。
+| | `getEvents()` / `getMidi()` | `getGenerated()` / `getProvenance()` |
+|---|---|---|
+| ピッチ | 出力調。楽器の音域に合わせたオクターブ単位のシフトを含む | 移調前の、エンジン内部の C の枠 |
+| `duration` | 性格によるアーティキュレーション後の再生時の長さ | アーティキュレーション前に保存した記譜上の長さ。`FinalScore` 検証とテクスチュア指標はこちらを使う |
+| 構造 | `tracks[].notes[]` | `index` で参照する1本のフラットな `notes` 配列 |
+| ノートの由来 | 任意の `source?`。小文字（`"material"`、`"compose"`、`"ornament"`） | ノート自体には付かない。`getProvenance()` が PascalCase（`"Material"`、`"Compose"`、`"Ornament"`）で持つ |
 
-```ts
-interface GeneratedV1Wire {
-  schema_version: 'generated.v1'
-  ticks_per_beat: number
-  duration_ticks: number
-  tempos?: Array<{ tick: number; bpm: number }>
-  notes: Array<{
-    index: number
-    start_tick: number
-    duration: number
-    pitch: number
-    voice: number
-    velocity: number
-  }>
-  counterpoint_observations: Array<{
-    rule_id: string
-    geometry: 'linear' | 'vertical' | 'unclassified'
-    total: number
-    gated: number
-    exempted: number
-  }>
-  informational_findings: Array<{
-    span_id: number | null
-    rule_id: string
-    geometry: 'linear' | 'vertical' | 'unclassified'
-    kind: 'StructuralFail' | 'MusicalFail' | 'ConfigFail'
-  }>
-  wave_veto: {
-    anchor_parallel_displaced: number
-    wobble_breaker_fired: number
-    step_parallel_adjusted: number
-    step_harsh_adjusted: number
-    order_clamp_changed: number
-    window_expanded: number
-    anchor_fault_held: number
-    total: number
-  }
-  info?: Record<string, unknown>
-}
-```
+#### `generated.v1` のフィールド
 
-`counterpoint_observations` には、検証中に1回以上一致した規則が `rule_id` 順で1件ずつ入ります。`geometry` は、1声部内の旋律進行を測る `linear` と、発音中の声部同士または声部と和声プランの関係を測る `vertical` を示します。`unclassified` は、幾何分類表に登録されていない規則 ID 用です。`total` は振り分け前の一致数、`gated` は停止させる検証失敗へ送った件数、`exempted` は生成時にすべての対象音が不変の `Material` または `Ornament` だったため除外した件数です。このレコーダーで扱う検出結果では、`total - gated - exempted` が参考情報として表現される一致数です。独立した参考情報ルールには観測値がない場合があります。
+| フィールド | 有無 | 内容 |
+|-----------|------|------|
+| `schema_version` | 常にある | `"generated.v1"` |
+| `ticks_per_beat` | 常にある | `480` |
+| `duration_ticks` | 常にある | 曲全体の長さ（ティック） |
+| `tempos` | 型の上では任意 | テンポマップ `{ tick, bpm }[]`。どの `generate()` の結果にも含まれる |
+| `notes` | 常にある | `{ index, start_tick, duration, pitch, voice, velocity }[]` |
+| `counterpoint_observations` | 常にある | 一致した規則ごとの集計。`rule_id` 順。一致がなければ空 |
+| `informational_findings` | 常にある | 検証を失敗させず、証拠として残した検出結果。空のこともある |
+| `wave_veto` | 常にある | フィグレーション・ウェーブの各カウンター。どの層も働かなければすべて 0 |
+| `info` | 任意 | 解析ブロック。中身がある場合だけ、そのキーが現れる（次の表） |
 
-`informational_findings` には、検証状態を停止させず証拠として残す検出結果が入ります。各要素は `span_id`（`null` 可）、規則 ID、幾何分類、`FailKind` を持ちます。形式別の対位法予算で閉じている垂直規則に一致した場合は、形式の予算によって `span_id: null` の停止 `MusicalFail` が追加されることがあります。この場合も観測値の集計は変わりません。
+[generated.v1 スキーマ](https://github.com/libraz/midi-sketch-bach/blob/f51c657/schema/generated.v1.json)がワイヤー契約です。パッケージは `GeneratedData` と、その要素型である `CounterpointObservation`、`InformationalFinding`、`WaveVeto`、`GeneratedInfo`、`RuleGeometry` を export しているので、どれも名前で import できます。
 
-`wave_veto` は、反応型フィグレーション・ウェーブの各層が音を変更した回数と、アンカー違反を解消できず残した回数を報告します。`total` は音を変更した6つのカウンターだけの合計です。`anchor_fault_held` は、修復できないアンカー違反を残した回数を別に報告します。8つのフィールドは、すべて0の場合も常に出力されます。
+既定のリクエストで各形式が出力する `info` ブロック:
 
-ワイヤーエクスポーターは `informational_findings`、`wave_veto`、任意の `tempos`、任意の `info` をすでに出力しています。現在同梱している JavaScript 宣言は `counterpoint_observations` までは宣言していますが、2つの名前付きフィールドと任意のエクスポーターメタデータはまだ宣言していません。このページは実行時のワイヤーオブジェクトを説明しているため、宣言されていないフィールドを TypeScript から読む場合は、ローカルの型拡張または実行時の絞り込みが必要です。
+| ブロック | 出力する形式 | 内容 |
+|----------|--------------|------|
+| `subject_features` | `fugue`、`prelude_and_fugue`、`toccata_and_fugue`、`fantasia_and_fugue` | 主題ごとに `length`、`range_semitones`、`unique_pitch_classes`、`opening_interval`、`unique_intervals`、`max_leap` |
+| `stream_segregation` | `cello_prelude` | スパンごとの検出ストリーム数とセル基準のストリーム数、`stream_separation_semitones`、`transition_note_indices` |
+| `texture_metrics` | 全10形式 | `max_active_voices`、`avg_active_voices`、`mono_ratio`、`compass_violation_count`、`register_overlap_ratio`、および声部ごとの `silence_ratio`、`max_repeated_run`、`min_pitch`、`max_pitch` |
+
+`counterpoint_observations` の要素は `{ rule_id, geometry, total, gated, exempted }` です。`geometry` は、1声部内の旋律進行を測る `linear`、発音中の声部同士または声部と和声プランの関係を測る `vertical`、幾何分類表に登録のない規則の `unclassified` のいずれかです。`total` は振り分け前の一致数、`gated` は停止させる検証失敗へ送った件数、`exempted` は生成時にすべての対象音が不変の `Material` または `Ornament` だったため除外した件数です。たいていの規則では、`total - gated - exempted` が参考情報として残った件数に当たります。ただし `countersubject_invertible` の参考情報には集計がありません。
+
+`informational_findings` の要素は `{ span_id, rule_id, geometry, kind }` で、`span_id` は `null` になることがあり、`kind` は `StructuralFail`、`MusicalFail`、`ConfigFail` のいずれかです。形式別の対位法予算で閉じている垂直規則に一致した場合は、予算によって停止の失敗が追加されることがあります。その失敗は `span_id` を持たず、集計も変えません。
+
+`wave_veto` は、反応型フィグレーション・ウェーブの各層が音を変更した回数を数えます。`total` は音を変更した6つのカウンターの合計です。`anchor_fault_held` は、修復できないアンカー違反をそのまま残した回数で、別に報告します。
 
 ### `getProvenance()`
 
@@ -204,11 +186,28 @@ const satisfied = BigInt(note.satisfied_rules)
 const high = note.satisfied_rules_high ? BigInt(note.satisfied_rules_high) : 0n
 ```
 
+**戻り値**: `ProvenanceData`。直近の `generate()` が成功していない場合は例外を投げます。
+
+`notes` の各要素は `ProvenanceNote` です。
+
+| フィールド | 型 | 内容 |
+|-----------|------|------|
+| `index` | `number` | `getGenerated().notes` 内の位置 |
+| `span_id` | `number \| null` | 所属するスパン。なければ `null` |
+| `voice_intent` | `string` | このノートで声部が担う役割。`"SubjectCarrier"`、`"FigurationCarrier"` など |
+| `source` | `"Material" \| "Compose" \| "Ornament"` | ノートの生成方法 |
+| `candidate_score` | `number` | 選ばれたノートの候補探索スコア |
+| `rejected_alternatives` | `number` | このノートの選択で探索が退けた候補の数。作譜済みの素材は `0` |
+| `satisfied_rules` | `string` | 規則ビット 0--63 を10進文字列にしたもの |
+| `satisfied_rules_high` | `string`（任意） | 規則ビット 64--127。上位ビットを使わないノートでは省略される |
+| `authored_note` | `{ start_tick, duration, pitch }`（任意） | 装飾処理が分割する前の、作譜済みキャリアのノート。宣言のあるノートだけが持つ |
+| `shadow_score`、`shadow_winning_pitch`、`shadow_winning_pitch_without_markov` | `number`（任意） | コーパススコアラーの監査用フィールド。`"Compose"` のノートにだけ付く。`shadow_winning_pitch` が出力されたピッチと違うときは、スコアラーが確定した選択に同意しなかったことを示す |
+
 ::: warning 規則マスクは文字列
-JavaScript の `number` では 64 個の規則ビットをすべて保持できないため、`satisfied_rules` と `satisfied_rules_high` は10進文字列です。`BigInt()` で読んでください。上位レーン（ビット 64--127）を 1 つも使わないノートでは、`satisfied_rules_high` はフィールドごと省略されます。
+JavaScript の `number` では規則マスクの 64 ビットをすべて保持できないため、`satisfied_rules` と `satisfied_rules_high` は10進文字列です。`BigInt()` で読んでください。
 :::
 
-**戻り値**: `ProvenanceData`。生成が一度も成功していない場合は例外を投げます。
+`satisfied_rules_high` の最初のビットであるビット 64 は、対主題への所属だけを表します。対主題が転回可能かどうかは規則ビットではなく、`getGenerated().informational_findings` の `countersubject_invertible` で報告されます。
 
 ### `getDiagnostic()`
 
@@ -225,13 +224,13 @@ try {
 }
 ```
 
-`generate()` が成功した場合は例外を投げず、`getDiagnostic()` は `null` を返します。生成が作曲検証エラーを返したときに、`catch` 節で診断データを読み取ってください。
+`getDiagnostic()` は、`generate()` が成功した後、設定エラーの後、まだ一度も生成していないときに `null` を返します。作曲検証または最終検証の失敗で `generate()` が例外を投げたときに、`catch` 節で読み取ってください。
 
 **戻り値**: `DiagnosticData | null`
 
 ### `getInfo()`
 
-ジェネレータとその現在の状態に関する情報を返します。
+直近の生成で解決された設定を返します。
 
 ```js
 const info = generator.getInfo()
@@ -241,9 +240,23 @@ console.log(info.bpm)         // 実際に使用されたBPM
 console.log(info.trackCount)  // トラック数
 ```
 
-`seed: 0`（ランダム）を渡すと、この実行で実際に選択されたシードが `getInfo().seedUsed` として報告されます。同じ出力を再現するにはその値を再利用してください。
+`seed: 0`（ランダム）を渡すと、この実行で実際に選択されたシードが `getInfo().seedUsed` として報告されます。同じ出力を再現するにはその値を再利用してください。`getInfo().totalBars`（または `getEvents().total_bars`）は、[丸めと範囲制限](/ja/docs/option-relationships#scale-と-targetbars)を経た後の長さを返します。`targetBars` は保証ではなく要求です。
 
 **戻り値**: `BachInfo`
+
+#### 呼び出し後に各ゲッターが返すもの
+
+`generate()` は呼ぶたびに、まず前の結果を破棄します。次の表は、直近の呼び出し後のインスタンスの状態です。
+
+| 直近の呼び出し | `getMidi()`、`getEvents()`、`getGenerated()`、`getProvenance()` | `getDiagnostic()` | `getInfo()` |
+|----------------|------------------------------------------------------------------|-------------------|-------------|
+| まだ `generate()` していない | 例外 | `null` | 例外 |
+| 成功 | データを返す | `null` | 5 つのフィールドすべて |
+| 設定エラー（無効な値、禁止された組み合わせ、未知の楽器） | 例外 | `null` | 例外 |
+| 作曲検証または最終検証の失敗 | 例外 | `diagnostic.v1` | `seedUsed` と `bpm` は解決済み。`totalBars`、`totalTicks`、`trackCount` は `0` |
+| MIDI 書き出しの失敗 | 例外 | `null` | 上の行と同じ |
+
+正しいリクエストが表の最後の 2 行に該当することは想定されていません。該当した場合でも、`getInfo()` は `seed: 0` の実行で引いたシードを返すので、それを渡せば同じ失敗を再現できます。
 
 ### `destroy()`
 
@@ -270,17 +283,17 @@ generator.destroy()
 | `isMinor` | `boolean` | `false` | `true` で短調、`false` で長調 |
 | `bpm` | `number` | `100` | 開始テンポ（BPM）。`0` は既定の100を使用。それ以外は 40--200 の範囲が必須（範囲外では例外）。 |
 | `seed` | `number` | `0` | 符号なし 32 ビットのランダムシード。`0` は非ゼロのランダムシードを選び、`getInfo().seedUsed` で報告。 |
-| `character` | `CharacterId \| CharacterName` | `"severe"` | 主題の性格（`"severe"`、`"playful"`、`"noble"`、`"restless"`）。無効値では例外。 |
-| `instrument` | `InstrumentId \| InstrumentName` | 形式の既定 | 楽器（`"organ"`、`"harpsichord"`、`"piano"`、`"violin"`、`"cello"`、`"guitar"`）。その形式が受け付ける楽器である必要があり、それ以外は例外。 |
-| `scale` | `DurationScaleId \| DurationScaleName` | `"short"` | 形式の基準長に対する倍率: `"short"`（約1倍）、`"medium"`（約2倍）、`"long"`（約3倍）、`"full"`（約4倍）。無効値では例外。 |
-| `targetBars` | `number` | -- | 推奨する整数範囲は 0〜128 です。`0` は `scale` を使い、正の値はそれを上書きしてから形式の刻みにスナップし、`[最小, 128]` に丸め込みます。ワイヤーでは符号なし16ビット値を受け付けますが、非常に大きな値は刻みへのスナップ時に桁あふれして形式の最小長へ戻ることがあります。受け付ける範囲と端の値の動作は[オプション関係](/ja/docs/option-relationships#scale-と-targetbars)を参照してください。 |
+| `character` | `CharacterId \| CharacterName` | `"severe"` | 主題の性格（`"severe"`、`"playful"`、`"noble"`、`"restless"`）。小文字で完全一致が必要で、無効値では例外。 |
+| `instrument` | `InstrumentId \| InstrumentName` | 形式の既定 | 楽器（`"organ"`、`"harpsichord"`、`"piano"`、`"violin"`、`"cello"`）。その形式が受け付ける楽器である必要があり、それ以外は例外。`"guitar"` は予約済みで、どの形式も受け付けません。 |
+| `scale` | `DurationScaleId \| DurationScaleName` | `"short"` | 形式の基準長に対する倍率: `"short"`（1倍）、`"medium"`（2倍）、`"long"`（3倍）、`"full"`（4倍）。その後、丸めと範囲制限が入ります。無効値では例外。 |
+| `targetBars` | `number` | -- | 0〜65535 の整数。これより大きい値、負の値、小数は例外になります。`0` は `scale` を使い、正の値はそれを上書きして、形式の小節グリッドに丸め、`[形式の最小値, 128]` に収めます。129 や 65535 を指定しても結果は 128 です。詳細は[オプション関係](/ja/docs/option-relationships#scale-と-targetbars)を参照してください。 |
 
 ::: info 名前文字列は完全一致
-形式・調・スケールの名前は正式な綴りと完全に一致する必要があり、`"Fugue"`、`"g"`、`"FULL"` はいずれも例外になります。性格名だけは例外で大文字小文字を区別しないため、`getCharacters()` が返す先頭大文字のラベルをそのまま渡せます。
+形式、調、性格、楽器、スケールの名前は正式な綴りと一致する必要があります。小文字で書き、調だけは `"Eb"` のように正式な大文字小文字を使います。`"Fugue"`、`"g"`、`"FULL"`、`"Severe"` はいずれも例外になります。
 :::
 
-::: info 声部数は形式で決まります
-`BachConfig` に `numVoices` フィールドはありません。声部数は `form` で決まります。[楽曲形式](/ja/docs/forms)の表を参照してください。C API に直接渡す JSON では互換性のため `num_voices` を別に受け付けますが、符号なし8ビット整数として検証した後に無視します。
+::: info 声部数は形式で決まり、未知のキーは無視されます
+`BachConfig` に `numVoices` フィールドはなく、声部数は `form` で決まります（[楽曲形式](/ja/docs/forms)を参照）。JavaScript ラッパーが要求に写すのは `BachConfig` の 9 フィールドだけなので、`numVoices` を含むそれ以外のプロパティは、エラーなしに捨てられます。C API に直接渡す JSON は挙動が違い、未知のキーを `Unknown configuration field` で拒否します。`num_voices` は 0〜255 の整数だけを受け付け、値は無視されます。
 :::
 
 ### 楽曲形式の値
@@ -309,9 +322,9 @@ generator.destroy()
 | `2` | `"piano"` | ゴルトベルク変奏曲 |
 | `3` | `"violin"` | シャコンヌ |
 | `4` | `"cello"` | チェロ前奏曲 |
-| `5` | `"guitar"` | -- |
+| `5` | `"guitar"` | 予約済み。常に拒否される |
 
-各形式は特定の楽器のために書かれており、その形式の欄にない楽器は拒否されます。`instrument` を省略すると形式の既定が使われます。
+各形式は特定の楽器のために書かれており、その形式の欄にない楽器は拒否されます。`instrument` を省略すると形式の既定が使われます。`getInstruments()` は `guitar` も返しますが、どの形式も受け付けません。
 
 ### 性格の値
 
@@ -326,16 +339,16 @@ generator.destroy()
 
 ### スケールの値
 
-`scale` は形式の基準長を倍率で伸ばします（[楽曲形式](/ja/docs/forms)を参照）。`targetBars` がこれを上書きします。
+`scale` は形式の基準長に倍率を掛けます（[楽曲形式](/ja/docs/forms)を参照）。正の `targetBars` はこれを上書きします。結果は形式の小節グリッドに丸められ、`[形式の最小値, 128]` に収められます。
 
-| 番号 | 文字列 | おおよその長さ |
+| 番号 | 文字列 | 倍率 |
 |------|--------|------|
-| `0` | `"short"` | 基準長の約1倍（既定） |
-| `1` | `"medium"` | 基準長の約2倍 |
-| `2` | `"long"` | 基準長の約3倍 |
-| `3` | `"full"` | 基準長の約4倍。ただしゴルトベルク変奏曲は完全な128小節の特例 |
+| `0` | `"short"` | 1 倍（既定） |
+| `1` | `"medium"` | 2 倍 |
+| `2` | `"long"` | 3 倍 |
+| `3` | `"full"` | 4 倍。ただしゴルトベルク変奏曲は完全な128小節の特例 |
 
-基準長は形式が持つスナップ前の小節数です。出力前に形式ごとの小節単位へスナップされます。フーガの基準長は42小節ですが、`"short"` の出力は44小節に解決されます。ゴルトベルク変奏曲の `"full"` は、アリア、30の全変奏、アリア・ダ・カーポを含む完全な128小節のレイアウトという特例で、20小節の基準長を4倍したものではありません。
+結果の小節数は 2 つの規則で決まります。フーガの基準長は 44 小節なので、`"long"` は 132、`"full"` は 176 になり、どちらも上限の 128 を超えます。さらに、上限でも scale どうしは区別されます。ある scale と次の scale がともに 128 に届く場合は、短い方がグリッド 1 つ分だけ下がるため、フーガの `"long"` は 128 ではなく 124 小節です。形式ごとの小節数（たとえばフーガは 44 / 88 / 124 / 128）は、[オプション関係](/ja/docs/option-relationships#scale-と-targetbars)と[プリセット一覧](/ja/docs/presets#スケールモード)にまとめています。
 
 ---
 
@@ -384,7 +397,7 @@ interface NoteEvent {
   start_tick: number    // MIDIティック単位の開始時間
   duration: number      // アーティキュレーション後の再生時の長さ（MIDIティック）
   voice: number         // 声部インデックス
-  source: string        // 由来: "material" | "compose" | "ornament"
+  source?: NoteSource   // 由来: "material" | "compose" | "ornament"
 }
 ```
 
@@ -393,7 +406,7 @@ interface NoteEvent {
 :::
 
 ::: info ノートの由来（`source`）
-すべてのノートは生成方法を記録する `source` タグを持ちます。
+`source` は型の上では任意ですが、`getEvents()` はすべてのノートに付けます。ノートの生成方法を記録し、ここでは小文字、`getProvenance()` では PascalCase です。
 - `"material"` — 形式が割り当てた固定素材（主題、グラウンドバス、定旋律）。
 - `"compose"` — 和声プランに対して候補探索が選択したノート。
 - `"ornament"` — 装飾処理（トリル、モルデント、ナッハシュラーク）が追加したノート。
@@ -485,10 +498,10 @@ const instruments = getInstruments()
 import { getCharacters } from '@libraz/midi-sketch-bach'
 
 const characters = getCharacters()
-// [{ id: 0, name: "Severe" }, ...]
+// [{ id: 0, name: "severe" }, ...]
 ```
 
-性格名は表示用に先頭が大文字で返ります。`character` は大文字小文字を区別しないため、この値をそのまま `generate()` に渡せます。
+名前は小文字で、`character` が受け付ける文字列そのものです。そのまま `generate()` に渡せます。
 
 ### `getKeys()`
 

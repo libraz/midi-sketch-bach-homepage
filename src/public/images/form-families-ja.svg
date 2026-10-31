@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 396" width="960" height="396" role="img" aria-labelledby="ttl dsc">
   <title id="ttl">4 つのレイアウト族</title>
-  <desc id="dsc">4 段の図です。各段は 1 つのレイアウト族を、曲の小節にわたる 3 本の声部レーンとして示します。フーガ系は主題提示をずらして並べ、その合間にエピソードを置きます。固執低音の変奏系は、凍結された 1 本のバスの上で上声部を周期ごとに書き直します。定旋律系は中声に長い固定音を置き、その上で装飾音型が動き、下には独立したバスが付きます。線的な形式は、走り続ける線の上で 2 声が素材をやりとりします。</desc>
+  <desc id="dsc">4 段の図です。各段は 1 つのレイアウト族を、曲の小節にわたる 3 本の声部レーンとして示します。フーガ系は主題提示をずらして並べます。fugue と prelude_and_fugue は合間にエピソードを置き、トッカータとファンタジアのフーガ部は音型で埋めます。固執低音の変奏系は、凍結された 1 本のバスの上で上声部を周期ごとに書き直します。定旋律系は中声に長い固定音を置き、その上で装飾音型が動き、下には独立したバスが付きます。線的な形式は、走り続ける線の上で 2 声が素材をやりとりします。</desc>
 
   <style>
     .bg    { fill:#f7f5f1 }
@@ -47,7 +47,7 @@
   <text class="h" x="38" y="66">フーガ系</text>
   <text class="s" x="38" y="83">fugue, prelude_and_fugue,</text>
   <text class="s" x="38" y="95">toccata_and_fugue, fantasia_and_fugue</text>
-  <text class="s" x="38" y="109">ずらした主題提示と、その合間のエピソード</text>
+  <text class="s" x="38" y="109">ずらした主題提示。エピソードは先頭の2形式のみ</text>
   <rect class="card" x="316" y="57" width="114" height="13" rx="3"/>
   <rect class="alt"  x="468" y="57" width="76"  height="13" rx="3"/>
   <rect class="card" x="582" y="57" width="114" height="13" rx="3"/>

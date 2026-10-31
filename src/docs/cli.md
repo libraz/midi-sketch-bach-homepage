@@ -32,18 +32,18 @@ The npm package is unpublished and does not expose a CLI executable. Run the nat
 | Option | Alias | Type | Default | Description |
 |--------|-------|------|---------|-------------|
 | `--form <value>` | | string | `fugue` | Musical form name |
-| `--key <value>` | | string | `c_major` | Key name such as `c_major`, `g_minor`, `F_major` |
+| `--key <value>` | | string | `c_major` | `<tonic>_<major\|minor>`, case-insensitive: `c_major`, `g_minor`, `F_major`. Tonics are `c`, `c#`, `d`, `eb`, `e`, `f`, `f#`, `g`, `ab`, `a`, `bb`, `b` only, so `db_major` is rejected |
 | `--character <value>` | | string | `severe` | Subject character (`severe`, `playful`, `noble`, `restless`). Shapes the musical material, note articulation, and MIDI expression levels; see [Instruments](/docs/physical-models). |
-| `--instrument <value>` | | string | Form default | Instrument the form accepts (`organ`, `harpsichord`, `piano`, `violin`, `cello`, `guitar`) |
-| `--bpm <value>` | | number | `100` | Starting tempo in BPM (40--200) |
-| `--seed <value>` | | number | `0` | Random seed (0 = random; resolved seed is reported) |
+| `--instrument <value>` | | string | Form default | Instrument the form accepts (`organ`, `harpsichord`, `piano`, `violin`, `cello`). `guitar` is reserved and always rejected |
+| `--bpm <value>` | | number | `100` | Starting tempo in BPM: `0` (the default of 100) or 40--200 |
+| `--seed <value>` | | number | `0` | Random seed, 0 to 4294967295 (0 = random; the resolved seed is printed). With `--composer-phase` the limit is 2147483647 |
 | `--scale <value>` | | string | `short` | Length multiplier (`short`, `medium`, `long`, `full`). For the Goldberg Variations, `full` selects the complete 128-bar layout |
-| `--bars <value>` | | number | -- | Recommended integer range: 0--128. `0` uses `--scale`; a positive value overrides it and is then snapped to the form's grid. The parser accepts wider `uint16` inputs; see [Option Relationships](/docs/option-relationships) for accepted bounds and large-value behavior |
+| `--bars <value>` | | number | -- | Integer 0--65535. `0` uses `--scale`; a positive value overrides it, is rounded to the form's bar grid and clamped to `[form minimum, 128]`, so 200 simply gives 128. The summary line prints the resolved count; see [Option Relationships](/docs/option-relationships#scale-and-targetbars) |
 | `--free-counterpoint` | | boolean | `false` | Experimental: generate the Passacaglia secondary counterline by scored search. Other forms exit with an unavailable diagnostic |
 | `-o <path>` | | string | `output.mid` | Output file path |
-| `--json` | | boolean | `false` | Write event data beside the MIDI file as `.json` |
+| `--json` | | boolean | `false` | Write event data beside the MIDI file (see [sidecar names](#sidecar-files)) |
 | `--generated-json` | | boolean | `false` | Emit `generated.v1` + `provenance.v1` JSON for scoring (developer). `generated.v1` keeps notated durations; MIDI and event JSON use played, articulated durations |
-| `--composer-phase <value>` | | string | -- | Developer harness mode for pinned composer phases. Cannot be combined with product options (`--form`, `--character`, `--instrument`, `--bpm`, `--scale`, `--bars`, `--free-counterpoint`) |
+| `--composer-phase <value>` | | string | -- | Developer harness mode for pinned composer phases. Cannot be combined with `--form`, `--character`, `--instrument`, `--bpm`, `--scale`, `--bars`, `--free-counterpoint` or `--generated-json` |
 | `--help` | `-h` | boolean | -- | Show usage |
 
 ::: warning Removed flags
@@ -54,42 +54,16 @@ The npm package is unpublished and does not expose a CLI executable. Run the nat
 Each form is written for one instrument — organ for forms 0--6, cello for the Cello Prelude, violin for the Chaconne, harpsichord or piano for the Goldberg Variations. `--instrument` selects among what the form accepts; anything else exits with an incompatible-instrument error.
 :::
 
-## Form Names
+## Names Accepted by the Options
 
-Use these names with the `--form` option:
+Names are matched exactly, in lowercase.
 
-| Name |
-|------|
-| `fugue` |
-| `prelude_and_fugue` |
-| `trio_sonata` |
-| `chorale_prelude` |
-| `toccata_and_fugue` |
-| `passacaglia` |
-| `fantasia_and_fugue` |
-| `cello_prelude` |
-| `chaconne` |
-| `goldberg_variations` |
-
-## Character Names
-
-| Name |
-|------|
-| `severe` |
-| `playful` |
-| `noble` |
-| `restless` |
-
-## Instrument Names
-
-| Name |
-|------|
-| `organ` |
-| `harpsichord` |
-| `piano` |
-| `violin` |
-| `cello` |
-| `guitar` |
+| Option | Accepted values |
+|--------|-----------------|
+| `--form` | `fugue`, `prelude_and_fugue`, `trio_sonata`, `chorale_prelude`, `toccata_and_fugue`, `passacaglia`, `fantasia_and_fugue`, `cello_prelude`, `chaconne`, `goldberg_variations` |
+| `--character` | `severe`, `playful`, `noble`, `restless` |
+| `--instrument` | `organ`, `harpsichord`, `piano`, `violin`, `cello` (`guitar` is reserved and always rejected) |
+| `--scale` | `short`, `medium`, `long`, `full` |
 
 ## Examples
 
@@ -185,15 +159,23 @@ Generate the default piece (Fugue in C major):
 ./build/bin/bach_cli --form fugue --key d_minor --bpm 80 --seed 12345 --json -o fugue.mid
 ```
 
-This writes `fugue.mid` and `fugue.json`. `--generated-json` adds `fugue.generated.json` and `fugue.provenance.json`. When `-o` already ends in `.json`, the sidecars are appended to that name rather than replacing its extension, so the output file is never overwritten by its own sidecar.
+This writes `fugue.mid` and `fugue.json`. Add `--generated-json` for the `generated.v1` and `provenance.v1` documents.
+
+### Sidecar files
+
+The sidecars take the output name with its extension replaced. When `-o` already ends in `.json`, the suffix is appended instead, so the output file is never overwritten by its own sidecar.
+
+| Flag | `-o fugue.mid` | `-o x.json` |
+|------|----------------|-------------|
+| `--json` | `fugue.json` | `x.json.events.json` |
+| `--generated-json` | `fugue.generated.json`, `fugue.provenance.json` | `x.json.generated.json`, `x.json.provenance.json` |
+| `--generated-json`, on validation failure | `fugue.diagnostic.json` | `x.json.diagnostic.json` |
 
 ## JSON Output Format
 
-When using `--json`, the sidecar JSON follows the [EventData](/docs/api-js#eventdata) structure:
+The `--json` sidecar follows the [EventData](/docs/api-js#eventdata) structure. Its pitches are the same output-key pitches as the `.mid` file, including any octave shift for the instrument's range, and every note carries a `source` tag (`"material"`, `"compose"` or `"ornament"`). The [`generated.v1` sidecar](/docs/api-js#generated-v1-fields) keeps the engine's internal C pitches, and the [`provenance.v1` sidecar](/docs/api-js#getprovenance) records how each generated note was chosen.
 
-The events JSON reports the same output-key pitches as the `.mid` file, including any octave shift needed for the instrument's range. The [`generated.v1` sidecar](/docs/api-js#generated-v1-wire-fields) keeps the engine's internal C pitches. The [`provenance.v1` sidecar](/docs/api-js#getprovenance) records how each generated note was chosen. Every event note also carries a `source` provenance tag (`"material"`, `"compose"`, or `"ornament"`).
-
-The excerpt below shows one track and one note from current output. `note_count` is the complete count for that track; the shown `notes` and `control_changes` arrays are abbreviated, with remaining notes, controller events, and tracks omitted.
+The excerpt below is the output of the command above, cut down to one track, one controller event and one note. `note_count` is the complete count for that track.
 
 ```json
 {
@@ -219,13 +201,13 @@ The excerpt below shows one track and one note from current output. `note_count`
       "name": "Voice 0",
       "channel": 0,
       "program": 19,
-      "note_count": 264,
+      "note_count": 270,
       "control_changes": [
         { "tick": 0, "controller": 7, "value": 75 }
       ],
       "notes": [
         {
-          "pitch": 74,
+          "pitch": 62,
           "velocity": 80,
           "start_tick": 0,
           "duration": 240,
@@ -249,4 +231,4 @@ The excerpt below shows one track and one note from current output. `note_count`
 | `3` | Generation error — incompatible character/instrument, unavailable free counterpoint, or composer validation failure |
 | `4` | Output error — the MIDI file or a JSON sidecar could not be written |
 
-When `--generated-json` is set and composer validation fails, a `.diagnostic.json` sidecar is written alongside the intended output before the run exits with code `3`.
+When `--generated-json` is set and validation fails, the `.diagnostic.json` sidecar is written before the run exits with code `3`.

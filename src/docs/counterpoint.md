@@ -11,6 +11,10 @@ MIDI Sketch Bach does not treat counterpoint as decorative theory text. Each for
 The course defines each rule locally, but it assumes the basic nouns **voice**, **bar**, **chord**, **interval**, **fifth**, **cadence**, and **metric accent**. The short foundation — including how to read the staff figures and how meter assigns strong, medium, and weak positions — is [Music Primer for Engineers](/docs/music-primer).
 :::
 
+## Who this is for
+
+The course is for developers and musicians who want to understand why the validator rejects a passage; reading notation is not required. Take the chapters in order: 1-3 cover what happens between voices at one moment, 4 judges each voice as a line, and 5-7 add harmony, fugal structure, and form-specific contracts. By the end you can take a rule ID from a failure report, name the musical reason behind it, and find the notes it points to.
+
 ## Why a course, not a rule list
 
 A rule ID such as `parallel_fifth` is the *end* of a chain of musical reasoning. Reading the chain backwards — "this is forbidden because the voices fuse, and voices fusing matters because counterpoint is the art of simultaneous independent lines" — is what makes a validation report readable instead of arbitrary. The course walks that chain forward:
@@ -20,7 +24,7 @@ A rule ID such as `parallel_fifth` is the *end* of a chain of musical reasoning.
 | [1. Intervals & Consonance](/docs/counterpoint/intervals) | How two simultaneous notes are classified: perfect, imperfect, dissonant, and the ambivalent fourth | foundation for all vertical rules |
 | [2. Motion & Forbidden Parallels](/docs/counterpoint/motion) | The four types of relative motion; strict and contrary perfect-motion checks; hidden perfects, crossing, spacing, and invertible counterpoint | `parallel_fifth`, `parallel_octave`, `anti_parallel_perfect`, `battuta`, `hidden_parallel_fifth`, `hidden_parallel_octave`, `voice_crossing`, `spacing_adjacent_voices_within_octave`, `invertible_at_octave` |
 | [3. Dissonance Treatment](/docs/counterpoint/dissonance) | Structural accents demand chord tones; weak positions tolerate passing and neighbor tones; the four suspension figures | `strong_beat_dissonance`, `vertical_dissonance`, `unprepared_dissonance`, `suspension_preparation`, `suspension_preparation_duration`, `suspension_metrical_accent`, `suspension_resolution_step_down`, `suspension_interval`, `suspension_seventh_sixth` |
-| [4. Melodic Writing](/docs/counterpoint/melody) | Each voice judged as a line: forbidden leaps, leap recovery, the leading tone's obligation | `augmented_melodic`, `diminished_melodic`, `tritone_melodic`, `consecutive_leaps`, `leading_tone_resolution`, `voice_range_integrity` |
+| [4. Melodic Writing](/docs/counterpoint/melody) | Each voice judged as a line: forbidden leaps, leap recovery, the leading tone's obligation as set by the harmony | `augmented_melodic`, `diminished_melodic`, `tritone_melodic`, `consecutive_leaps`, `leading_tone_resolution`, `voice_range_integrity` |
 | [5. Tonal Grammar](/docs/counterpoint/tonality) | The seven cadence types, tendency-tone doubling, cross relations, applied dominants, pivot modulation | `cadence_voice_leading`, `doubling_no_leading_tone`, `doubling_no_seventh`, `cross_relation`, `secondary_dominant_resolution`, `modulation_pivot_chord_required` |
 | [6. Fugal Devices](/docs/counterpoint/fugue) | Subject and answer, countersubject, episodes and sequences, imitation, stretto, pedal points | `tonal_answer_dominant_mapping`, `countersubject_continuous`, `countersubject_invertible`, `episode_motif_derived`, `sequence_pattern_consistency`, `imitation_entry_match`, `imitation_entry_realization`, `middle_entry_in_related_key`, `stretto_overlap_valid`, `pedal_point_tonic_or_dominant` |
 | [7. Form-Specific Constraints](/docs/counterpoint/form-constraints) | Immutable grounds and cantus firmi, figuration harmony, implied voices in solo strings, phrase grids, texture rules | `ground_bass_immutable`, `passacaglia_ground_immutable`, `cantus_firmus_immutable`, `variation_role_ornament_constraint`, `figuration_harmonic_consistency`, `toccata_archetype_compatible`, `implicit_voice_counterpoint`, `arpeggio_no_parallel_perfect`, `phrase_periodicity_4_or_8_bar`, `anacrusis_consistent`, `pedal_range_soft_penalty`, `voice_independence_threshold`, `section_contrast_required` |
@@ -68,7 +72,7 @@ Every reported failure carries a `FailKind` that tells you which layer broke:
 | Kind | Meaning | Rules that use it |
 |------|---------|-------------------|
 | `MusicalFail` | A counterpoint or harmony contract was violated. The default for almost all rules. | parallels, dissonance, melodic, doubling, fugal, phrase, and texture rules |
-| `StructuralFail` | The form's structural promise was broken. | `ground_bass_immutable`, `passacaglia_ground_immutable`, `goldberg_aria_bass_immutable`, `cantus_firmus_immutable`; also `cadence_voice_leading` when the cadence layout itself is malformed |
+| `StructuralFail` | The form's structural promise was broken. | `ground_bass_immutable`, `passacaglia_ground_immutable`, `goldberg_aria_bass_immutable`, `cantus_firmus_immutable`, `imitation_entry_realization`, `imitation_entry_match` (malformed declaration only), and the declaration-integrity group; also `cadence_voice_leading` when the cadence layout itself is malformed. See the [Validator Rule Reference](/docs/validator-rules) |
 | `ConfigFail` | The request itself was invalid (reported before composition). | configuration validation, not counterpoint rules |
 
 ::: tip Practical mental model
@@ -101,7 +105,7 @@ jq '[.notes[] | select(.span_id == 17) | .index]' piece.provenance.json
 jq '.notes[42] | {start_tick, pitch, voice}' piece.generated.json
 ```
 
-With 480 ticks per quarter (the file's `ticks_per_beat` field) and four beats to the bar, `start_tick / 1920` is the zero-based bar number: a note at tick 26880 opens bar 15. It is a structural accent because it is the downbeat; in 4/4, beat 3 is another structural accent checked by `strong_beat_dissonance` (chapter 3).
+With 480 ticks per quarter (the file's `ticks_per_beat` field) and four beats to the bar, `start_tick / 1920` is the zero-based bar number: a note at tick 26880 opens zero-based bar 14, which is bar 15 in score numbering. It is a structural accent because it is the downbeat; in 4/4, beat 3 is another structural accent checked by `strong_beat_dissonance` (chapter 3).
 
 **4. Read the chain backwards.** From here the course is the decoder. `parallel_fifth` (chapter 2): compare the flagged pair with the *previous* pair — both voices moved in the same direction and both vertical intervals were perfect fifths — then check the cadence and provenance scope. `anti_parallel_perfect` and `battuta` are separate contrary-motion checks. `strong_beat_dissonance` (chapter 3): is the note at that structural accent a chord tone of the declared harmony? Every chapter ends with the same table — rule, FailKind, exemptions — for precisely this lookup.
 

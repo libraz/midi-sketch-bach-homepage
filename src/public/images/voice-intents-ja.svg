@@ -39,7 +39,7 @@
   <rect class="grp" x="24" y="48" width="912" height="130" rx="8"/>
   <text class="lbl" x="38" y="68">1 スパンにつき 1 つの意図 — フーガを左から右へ</text>
 
-  <text class="lbl" x="38" y="102">V1</text>
+  <text class="lbl" x="38" y="102">V0</text>
   <rect class="card" x="70"  y="86" width="170" height="24" rx="4"/>
   <text class="mono" x="80"  y="102">SubjectCarrier</text>
   <rect class="alt"  x="246" y="86" width="144" height="24" rx="4"/>
@@ -51,7 +51,7 @@
   <rect class="card" x="736" y="86" width="188" height="24" rx="4"/>
   <text class="mono" x="746" y="102">StrettoCarrier</text>
 
-  <text class="lbl" x="38" y="130">V2</text>
+  <text class="lbl" x="38" y="130">V1</text>
   <rect class="card" x="160" y="114" width="170" height="24" rx="4"/>
   <text class="mono" x="170" y="130">AnswerCarrier</text>
   <rect class="card" x="336" y="114" width="172" height="24" rx="4"/>
@@ -63,7 +63,7 @@
   <rect class="card" x="796" y="114" width="128" height="24" rx="4"/>
   <text class="mono" x="806" y="130">StrettoCarrier</text>
 
-  <text class="lbl" x="38" y="158">V3</text>
+  <text class="lbl" x="38" y="158">V2</text>
   <rect class="card" x="250" y="142" width="170" height="24" rx="4"/>
   <text class="mono" x="260" y="158">SubjectCarrier</text>
   <rect class="alt"  x="426" y="142" width="134" height="24" rx="4"/>

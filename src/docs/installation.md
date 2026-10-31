@@ -42,6 +42,19 @@ await init()
 const generator = new BachGenerator()
 ```
 
+## Build the WASM Yourself
+
+The library is the WebAssembly build of the C++ engine plus a small JavaScript wrapper. To produce both from source:
+
+```bash
+git clone https://github.com/libraz/midi-sketch-bach.git
+cd midi-sketch-bach
+yarn install
+yarn build   # emcmake + cmake build into build-wasm/, then the JS bundle
+```
+
+`make wasm` does the same through the Makefile. The result lands in `dist/`: `index.mjs`, `index.cjs`, `index.d.ts`, `bach.js` and `bach.wasm`. You need [Emscripten](https://emscripten.org/) (`emcmake` on the `PATH`), CMake 3.15 or later, Node.js and Yarn.
+
 ## Native CLI
 
 The npm package does not expose a command-line executable. Build the native CLI from source:
@@ -79,6 +92,10 @@ In Node.js, the WASM file is resolved automatically. In browser environments, yo
 
 ## Bundler Configuration
 
+::: warning Untested snippets
+The two snippets below are common starting points for loading a `.wasm` asset. They have not been verified against this package, so treat them as a place to start.
+:::
+
 ### Vite
 
 For Vite projects, ensure the WASM file is served correctly:
@@ -108,6 +125,7 @@ module.exports = {
 ## System Requirements
 
 - **Node.js**: 16.0 or later
-- **Native CLI build**: Make, CMake, and a C++17 compiler
+- **Native CLI build**: Make, CMake 3.15 or later, and a C++17 compiler
+- **Building the WASM yourself**: the above plus Emscripten and Yarn
 - **Browser**: Any modern browser with WebAssembly support (Chrome, Firefox, Safari, Edge)
 - **JavaScript/WASM package**: No native runtime dependencies

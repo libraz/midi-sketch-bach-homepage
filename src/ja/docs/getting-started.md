@@ -41,7 +41,7 @@ bun add @libraz/midi-sketch-bach
 
 どのセッションも形は同じです。モジュールを一度初期化し、ジェネレーターを作り、生成し、結果を読み、解放します。
 
-![init のあとに new BachGenerator、そして generate。結果は getMidi・getEvents・getInfo・getDiagnostic から読み、destroy が WASM メモリを解放する](/images/generator-lifecycle-ja.svg)
+![init のあとに new BachGenerator、そして generate。結果は getMidi・getEvents・getGenerated・getProvenance・getDiagnostic・getInfo から読む。generate が失敗すると使えるのは getDiagnostic と getInfo だけで、destroy が WASM メモリを解放する](/images/generator-lifecycle-ja.svg)
 
 ```js
 import { init, BachGenerator } from '@libraz/midi-sketch-bach'

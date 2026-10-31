@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 236" width="960" height="236" role="img" aria-labelledby="ttl dsc">
+  <title id="ttl">How the engine lays out a 48-bar fugue</title>
+  <desc id="dsc">Three voice lanes across 48 bars. Exposition, bars 1 to 12: the subject in the upper voice, the answer in the middle voice at bar 5 with the countersubject above it, the subject in the lower voice at bar 9. Development, bars 13 to 44: four cycles of a four-bar middle entry and a four-bar episode; the entries move through the dominant, the relative minor and the subdominant, the second entry is inverted, the third is answered in stretto, and the fourth sits in the dominant over a dominant pedal in the lower voice. Coda, bars 45 to 48: the subject head in augmentation, then a two-bar cadence.</desc>
+
+  <style>
+    .bg    { fill:#f7f5f1 }
+    .grp   { fill:#edeae4 }
+    .chip  { fill:#ffffff; stroke:#d7d4cd }
+    .card  { fill:#ffffff; stroke:#8a6a1f }
+    .alt   { fill:#ffffff; stroke:#3f6b8a }
+    .seam  { fill:none; stroke:#b8b4ac; stroke-dasharray:6 5 }
+    .rule  { fill:none; stroke:#b8b4ac; stroke-width:1 }
+    .ln    { fill:none; stroke:#8a6a1f; stroke-width:1.4 }
+    .ln2   { fill:none; stroke:#3f6b8a; stroke-width:1.4 }
+    .ah    { fill:#8a6a1f }
+    .ah2   { fill:#3f6b8a }
+    .fill1 { fill:#8a6a1f; opacity:.16 }
+    .fill2 { fill:#3f6b8a; opacity:.16 }
+    .warn  { fill:none; stroke:#a3401f; stroke-width:1.6 }
+    .warnt { fill:#a3401f }
+    text   { font-family:Inter,"Helvetica Neue","Hiragino Sans","Noto Sans JP",Arial,sans-serif; fill:#1f2328 }
+    .h     { font-size:12.5px }
+    .lbl   { font-size:11px; fill:#6e7781; letter-spacing:.06em }
+    .s     { font-size:10.5px; fill:#6e7781 }
+    .mono  { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:10.5px; fill:#8a6a1f }
+    @media (prefers-color-scheme: dark) {
+      .bg{fill:#0d1117} .grp{fill:#12171d}
+      .chip{fill:#161b22;stroke:#30363d} .card{fill:#161b22;stroke:#d9b45c} .alt{fill:#161b22;stroke:#7fb3d5}
+      .seam{stroke:#484f58} .rule{stroke:#484f58}
+      .ln{stroke:#d9b45c} .ln2{stroke:#7fb3d5} .ah{fill:#d9b45c} .ah2{fill:#7fb3d5}
+      .fill1{fill:#d9b45c} .fill2{fill:#7fb3d5}
+      .warn{stroke:#e08a68} .warnt{fill:#e08a68} .mono{fill:#d9b45c}
+      text{fill:#e6edf3} .lbl{fill:#8b949e} .s{fill:#8b949e}
+    }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="960" height="236" rx="12"/>
+
+  <rect class="card" x="24" y="16" width="22" height="12" rx="3"/>
+  <text class="s" x="52" y="26">subject or answer</text>
+  <rect class="fill1" x="224" y="16" width="22" height="12" rx="3"/>
+  <text class="s" x="252" y="26">countersubject</text>
+  <rect class="alt" x="424" y="16" width="22" height="12" rx="3"/>
+  <text class="s" x="452" y="26">episode or free voice</text>
+  <rect class="fill2" x="624" y="16" width="22" height="12" rx="3"/>
+  <text class="s" x="652" y="26">dominant pedal</text>
+
+  <text class="lbl" x="190.5" y="56" text-anchor="middle">exposition</text>
+  <text class="lbl" x="581" y="56" text-anchor="middle">development: four cycles of entry + episode</text>
+  <text class="lbl" x="900.5" y="56" text-anchor="middle">coda</text>
+  <path class="seam" d="M 297 44 V 150"/>
+  <path class="seam" d="M 865 44 V 150"/>
+
+  <text class="h" x="24" y="81">upper</text>
+  <text class="h" x="24" y="109">middle</text>
+  <text class="h" x="24" y="137">lower</text>
+
+  <rect class="card" x="85" y="66" width="69" height="22" rx="3"/>
+  <text class="s" x="119.5" y="81" text-anchor="middle">subject</text>
+  <rect class="fill1" x="156" y="66" width="69" height="22" rx="3"/>
+  <text class="s" x="190.5" y="81" text-anchor="middle">CS</text>
+  <rect class="alt" x="227" y="66" width="69" height="22" rx="3"/>
+  <text class="s" x="261.5" y="81" text-anchor="middle">free</text>
+  <rect class="card" x="156" y="94" width="69" height="22" rx="3"/>
+  <text class="s" x="190.5" y="109" text-anchor="middle">answer</text>
+  <rect class="fill1" x="227" y="94" width="69" height="22" rx="3"/>
+  <text class="s" x="261.5" y="109" text-anchor="middle">CS</text>
+  <rect class="card" x="227" y="122" width="69" height="22" rx="3"/>
+  <text class="s" x="261.5" y="137" text-anchor="middle">subject</text>
+
+  <rect class="card" x="298" y="66" width="69" height="22" rx="3"/>
+  <text class="s" x="332.5" y="81" text-anchor="middle">subject</text>
+  <rect class="fill1" x="298" y="94" width="69" height="22" rx="3"/>
+  <text class="s" x="332.5" y="109" text-anchor="middle">CS</text>
+  <rect class="alt" x="298" y="122" width="69" height="22" rx="3"/>
+  <rect class="alt" x="369" y="66" width="69" height="22" rx="3"/>
+  <text class="s" x="403.5" y="81" text-anchor="middle">episode</text>
+  <rect class="alt" x="369" y="94" width="69" height="22" rx="3"/>
+  <rect class="alt" x="369" y="122" width="69" height="22" rx="3"/>
+
+  <rect class="card" x="440" y="94" width="69" height="22" rx="3"/>
+  <text class="s" x="474.5" y="109" text-anchor="middle">inverted</text>
+  <rect class="fill1" x="440" y="66" width="69" height="22" rx="3"/>
+  <text class="s" x="474.5" y="81" text-anchor="middle">CS</text>
+  <rect class="alt" x="440" y="122" width="69" height="22" rx="3"/>
+  <rect class="alt" x="511" y="66" width="69" height="22" rx="3"/>
+  <text class="s" x="545.5" y="81" text-anchor="middle">episode</text>
+  <rect class="alt" x="511" y="94" width="69" height="22" rx="3"/>
+  <rect class="alt" x="511" y="122" width="69" height="22" rx="3"/>
+
+  <rect class="card" x="582" y="122" width="69" height="22" rx="3"/>
+  <text class="s" x="616.5" y="137" text-anchor="middle">subject</text>
+  <rect class="alt" x="582" y="94" width="69" height="22" rx="3"/>
+  <rect class="card" x="599.75" y="66" width="51.25" height="22" rx="3"/>
+  <text class="s" x="625.375" y="81" text-anchor="middle">stretto</text>
+  <rect class="alt" x="653" y="66" width="69" height="22" rx="3"/>
+  <text class="s" x="687.5" y="81" text-anchor="middle">episode</text>
+  <rect class="alt" x="653" y="94" width="69" height="22" rx="3"/>
+  <rect class="alt" x="653" y="122" width="69" height="22" rx="3"/>
+
+  <rect class="card" x="724" y="66" width="69" height="22" rx="3"/>
+  <text class="s" x="758.5" y="81" text-anchor="middle">subject</text>
+  <rect class="fill1" x="724" y="94" width="69" height="22" rx="3"/>
+  <text class="s" x="758.5" y="109" text-anchor="middle">CS</text>
+  <rect class="fill2" x="724" y="122" width="69" height="22" rx="3"/>
+  <text class="s" x="758.5" y="137" text-anchor="middle">pedal</text>
+  <rect class="alt" x="795" y="66" width="69" height="22" rx="3"/>
+  <text class="s" x="829.5" y="81" text-anchor="middle">episode</text>
+  <rect class="alt" x="795" y="94" width="69" height="22" rx="3"/>
+  <rect class="alt" x="795" y="122" width="69" height="22" rx="3"/>
+
+  <rect class="card" x="866" y="66" width="33.5" height="22" rx="3"/>
+  <rect class="alt" x="901.5" y="66" width="33.5" height="22" rx="3"/>
+  <rect class="alt" x="866" y="94" width="69" height="22" rx="3"/>
+  <rect class="alt" x="866" y="122" width="69" height="22" rx="3"/>
+
+  <text class="mono" x="119.5" y="164" text-anchor="middle">I</text>
+  <text class="mono" x="190.5" y="164" text-anchor="middle">V</text>
+  <text class="mono" x="261.5" y="164" text-anchor="middle">I</text>
+  <text class="mono" x="332.5" y="164" text-anchor="middle">V</text>
+  <text class="mono" x="474.5" y="164" text-anchor="middle">vi</text>
+  <text class="mono" x="616.5" y="164" text-anchor="middle">IV</text>
+  <text class="mono" x="758.5" y="164" text-anchor="middle">V</text>
+  <text class="mono" x="882.75" y="164" text-anchor="middle">I</text>
+  <text class="mono" x="918.25" y="164" text-anchor="middle">V–I</text>
+
+  <path class="rule" d="M 84 174 H 936"/>
+  <path class="rule" d="M 84 170 V 178"/>
+  <text class="s" x="86" y="190">1</text>
+  <path class="rule" d="M 155 170 V 178"/>
+  <text class="s" x="157" y="190">5</text>
+  <path class="rule" d="M 226 170 V 178"/>
+  <text class="s" x="228" y="190">9</text>
+  <path class="rule" d="M 297 170 V 178"/>
+  <text class="s" x="299" y="190">13</text>
+  <path class="rule" d="M 368 170 V 178"/>
+  <text class="s" x="370" y="190">17</text>
+  <path class="rule" d="M 439 170 V 178"/>
+  <text class="s" x="441" y="190">21</text>
+  <path class="rule" d="M 510 170 V 178"/>
+  <text class="s" x="512" y="190">25</text>
+  <path class="rule" d="M 581 170 V 178"/>
+  <text class="s" x="583" y="190">29</text>
+  <path class="rule" d="M 652 170 V 178"/>
+  <text class="s" x="654" y="190">33</text>
+  <path class="rule" d="M 723 170 V 178"/>
+  <text class="s" x="725" y="190">37</text>
+  <path class="rule" d="M 794 170 V 178"/>
+  <text class="s" x="796" y="190">41</text>
+  <path class="rule" d="M 865 170 V 178"/>
+  <text class="s" x="867" y="190">45</text>
+  <path class="rule" d="M 936 170 V 178"/>
+  <text class="s" x="24" y="190">bar</text>
+
+  <path class="seam" d="M 24 204 H 936"/>
+  <text class="s" x="480" y="224" text-anchor="middle">The coda states the subject head at double note values, then closes V–I. From 80 bars, episodes run 2–6 bars; from 96 bars, an augmented and a diminished entry are added.</text>
+</svg>
