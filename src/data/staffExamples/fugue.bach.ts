@@ -8,19 +8,19 @@ import { AMBER, GREEN } from './types'
  */
 export const fugueBachExamples: Record<string, StaffExampleDef> = {
   bachInversion: {
-    ruleIds: ['episode_motif_derived'],
+    ruleIds: [],
     badge: { en: 'From Bach', ja: 'バッハの実例' },
     title: {
       en: 'Bach: WTC I Fugue in D♯ minor — the subject upside down',
       ja: 'バッハ: 平均律 I 巻 嬰ニ短調フーガ — 主題を上下逆さに',
     },
     diagnosis: {
-      en: 'Same rhythm, note for note — but every rise answers with a fall of the same scale size.',
-      ja: 'リズムは一音残らず同じ——しかしすべての上行が、同じ音階幅の下行で応えられています。',
+      en: 'Same rhythm, note for note; each rise is answered by a fall of the same number of scale steps, until the closing leap.',
+      ja: 'リズムは一音残らず同じです。最後の跳躍を除き、すべての上行が同じ音階上の歩数の下行で応えられています。',
     },
     caption: {
-      en: "The subject of the D♯ minor fugue climbs a fifth from tonic to dominant and circles back down. From the fugue's second half Bach turns the whole line upside down: the inverted form quoted here (bar 45) falls a fifth from dominant to tonic and circles back up — and it enters one bar after another inverted entry in the bass, an inversion stretto. Play the two staves in sequence: the rhythm is identical, the contour an exact mirror within the scale. This is the same transform the engine's episode rule verifies, recomputing every expected note. Quoted in E♭ minor spelling for readability; the companion voices around each entry are omitted, and the final note of each quote is trimmed to close the two-bar frame.",
-      ja: '嬰ニ短調フーガの主題は、主音から属音へ5度を上り、回り道をして戻ってきます。フーガの後半に入るとバッハはこの線を丸ごと逆さにします。ここに引いた反行形（第45小節）は属音から主音へ5度を下り、回り道をして上がってくる——しかも1小節前にバスへ入った別の反行形を追いかける、反行同士のストレットの中で。二つの段を順に再生してください。リズムは完全に同一、輪郭は音階の中での正確な鏡です。これはエンジンの嬉遊部ルールが期待される音列を再計算して検査するのと同じ変形です。読みやすさのため変ホ短調の綴りで引用し、各エントリの周りの声部は省略、引用末尾の音は2小節の枠に収めるため切り詰めています。',
+      en: "The subject of the D♯ minor fugue climbs a fifth from tonic to dominant and circles back down. From the fugue's second half Bach turns the whole line upside down: the inverted form quoted here (bar 45) falls a fifth from dominant to tonic and circles back up — and it enters one bar after another inverted entry in the bass, an inversion stretto. Play the two staves in sequence: the rhythm is identical, and the contour is mirrored in scale steps, a tonal (diatonic) inversion. Steps stay steps, so a whole step can answer a half step (A♭–G♭ is answered by F–G♭), and the line stays in the key. The last leap is not mirrored at all: the subject rises a fourth (E♭→A♭) where the mirror would fall one, and the inversion falls a fifth (B♭→E♭) to keep its tonic–dominant frame. The engine mirrors the same way: its fugue builder inverts in scale steps, and `episode_motif_derived` checks an inverted episode against a diatonic mirror in the key in force. Quoted in E♭ minor spelling for readability; the companion voices around each entry are omitted, and the final note of each quote is trimmed to close the two-bar frame.",
+      ja: '嬰ニ短調フーガの主題は、主音から属音へ5度を上り、回り道をして戻ってきます。フーガの後半に入るとバッハはこの線を丸ごと逆さにします。ここに引いた反行形（第45小節）は属音から主音へ5度を下り、回り道をして上がってくる——しかも1小節前にバスへ入った別の反行形を追いかける、反行同士のストレットの中で。二つの段を順に再生してください。リズムは完全に同一で、輪郭は音階上の歩数で鏡映されています。調的（全音階的）な反行です。順次進行は順次進行のまま返るので、半音に全音が応えることもあり（A♭–G♭ に F–G♭ が応える）、線は調の中にとどまります。最後の跳躍は鏡映されていません。主題は4度上がり（E♭→A♭）、鏡像なら4度下がるはずのところを、反行形は5度下がって（B♭→E♭）主音と属音の枠を保ちます。エンジンも同じ方法で鏡映します。フーガビルダーは音階上の歩数で反行させ、`episode_motif_derived` は反行形の嬉遊部を、その時点の調での全音階的な鏡映と照合します。読みやすさのため変ホ短調の綴りで引用し、各エントリの周りの声部は省略、引用末尾の音は2小節の枠に収めるため切り詰めています。',
     },
     time: '4/4',
     bars: 2,
@@ -74,8 +74,8 @@ export const fugueBachExamples: Record<string, StaffExampleDef> = {
       ja: '交替する二つの和声の下で、同じ G が4回打たれます——緊張を引き延ばすドミナント保続音です。',
     },
     caption: {
-      en: "Bars 24–25 of the C major prelude — the same ripple the primer's figure showed at bar 1, but now listen to the bottom. The harmony alternates above (a dominant seventh, then the tonic chord in 6/4 position) while the bass strikes G, and only G, again and again: a dominant pedal. It lasts eight bars in the piece, winding the spring that the ending releases — and when release comes, Bach does it again, riding a tonic pedal C from bar 32 to the final chord. Its companion fugue closes the same way, with the last bar's voices running above a held C. Dominant and tonic: the only two degrees the validator lets carry this weight.",
-      ja: 'ハ長調プレリュードの第24〜25小節——入門の譜例で第1小節に見たのと同じさざ波です。ただし今度は底を聴いてください。上では和声が交替し（属七、つづいて6/4位置の主和音）、その下でバスは G を、G だけを、何度も打ち続けます。ドミナント保続音です。曲中では8小節続き、終結が解放するゼンマイを巻き上げます——そして解放のあと、バッハは同じことをもう一度やります。第32小節から最後の和音まで、今度は主音 C の保続音に乗って。相方のフーガも同じ閉じ方で、最終小節の声部たちは保持された C の上を走ります。属音と主音——検証器がこの重みを許す、たった二つの音度です。',
+      en: "Bars 24–25 of the C major prelude — the same ripple the primer's figure showed at bar 1, but now listen to the bottom. The harmony alternates above while the bass strikes G, and only G, again and again: a dominant pedal. Bar 24 is a dominant seventh. Bar 25 spells C–E–G, but over the held G it is a cadential 6/4 (see the primer's chord positions): the dominant with a sixth and a fourth above the bass that want to fall to the fifth and third. It lasts eight bars in the piece, winding the spring that the ending releases — and when release comes, Bach does it again, riding a tonic pedal C from bar 32 to the final chord. Its companion fugue closes the same way, with the last bar's voices running above a held C. Dominant and tonic: the only two degrees the validator lets carry this weight.",
+      ja: 'ハ長調プレリュードの第24〜25小節——入門の譜例で第1小節に見たのと同じさざ波です。ただし今度は底を聴いてください。上では和声が交替し、その下でバスは G を、G だけを、何度も打ち続けます。ドミナント保続音です。第24小節は属七の和音です。第25小節は C–E–G を鳴らしますが、保持された G の上ではカデンツの 6/4 和音（入門の「和音の配置」を参照）として働きます。バスの上の6度と4度が、5度と3度へ下がりたがる属和音です。曲中では8小節続き、終結が解放するゼンマイを巻き上げます——そして解放のあと、バッハは同じことをもう一度やります。第32小節から最後の和音まで、今度は主音 C の保続音に乗って。相方のフーガも同じ閉じ方で、最終小節の声部たちは保持された C の上を走ります。属音と主音——検証器がこの重みを許す、たった二つの音度です。',
     },
     time: '4/4',
     bars: 2,
@@ -103,7 +103,7 @@ export const fugueBachExamples: Record<string, StaffExampleDef> = {
       { key: 'b/3', duration: '16' },
       { key: 'd/4', duration: '16' },
       { key: 'g/2', duration: '16', annotation: 'V', color: AMBER },
-      { key: 'e/3', duration: '16', annotation: '6/4' },
+      { key: 'e/3', duration: '16', annotation: 'V6/4' },
       { key: 'g/3', duration: '16' },
       { key: 'c/4', duration: '16' },
       { key: 'e/4', duration: '16' },
@@ -125,7 +125,13 @@ export const fugueBachExamples: Record<string, StaffExampleDef> = {
     ],
     issues: [
       { kind: 'bracket', label: 'V7 over the pedal', fromUpper: 1, toUpper: 7, color: AMBER },
-      { kind: 'bracket', label: 'I6/4 over the same G', fromUpper: 17, toUpper: 23, color: GREEN },
+      {
+        kind: 'bracket',
+        label: 'cadential 6/4 over the same G',
+        fromUpper: 17,
+        toUpper: 23,
+        color: GREEN,
+      },
     ],
   },
 
@@ -141,8 +147,8 @@ export const fugueBachExamples: Record<string, StaffExampleDef> = {
       ja: '主唱の4音目は属音（G）へ落ちます。応唱はその一音だけを主音（C）へ曲げ戻し、残りは忠実に移調しています。',
     },
     caption: {
-      en: 'The most quoted tonal answer in the repertoire — the opening of the C minor fugue (WTC I, BWV 847). The subject begins C–B♮–C and drops to G: tonic to dominant. Answered literally a fifth higher, that fourth note would be D and the exposition would lurch out of the home key. Bach answers G–F♯–G and bends the one note back to C — tonic maps to dominant, dominant maps back to tonic, the tail transposes exactly. This is precisely the head mapping `tonal_answer_dominant_mapping` verifies.',
-      ja: '最もよく引用される変応の実例——ハ短調フーガ（平均律 I 巻、BWV 847）の冒頭です。主唱は C–B♮–C と始まり、G——主音から属音——へ落ちます。これを機械的に5度上で応えると4音目は D になり、提示部は早々に主調から滑り落ちてしまう。バッハは G–F♯–G と応え、その一音だけを C へ曲げ戻します。主音は属音へ、属音は主音へ、尾部は正確な移調。`tonal_answer_dominant_mapping` が検査するのは、まさにこの冒頭の写像です。',
+      en: "The most quoted tonal answer in the repertoire — the opening of the C minor fugue (WTC I, BWV 847). The subject begins C–B♮–C and drops to G: tonic to dominant. Answered literally a fifth higher, that fourth note would be D and the exposition would lurch out of the home key. Bach answers G–F♯–G and bends the one note back to C — tonic maps to dominant, dominant maps back to tonic, the tail transposes exactly. The engine would derive the same answer: a subject that opens on the tonic and reaches the dominant within its first four notes gets a tonal answer, and in those four notes the subject's G is answered by C. Its `tonal_answer_dominant_mapping` rule reads only the first note (C answered by G); the bent fourth note is checked by `imitation_entry_match`.",
+      ja: '最もよく引用される変応の実例——ハ短調フーガ（平均律 I 巻、BWV 847）の冒頭です。主唱は C–B♮–C と始まり、G——主音から属音——へ落ちます。これを機械的に5度上で応えると4音目は D になり、提示部は早々に主調から滑り落ちてしまう。バッハは G–F♯–G と応え、その一音だけを C へ曲げ戻します。主音は属音へ、属音は主音へ、尾部は正確な移調。エンジンも同じ応唱を導きます。主音で始まり最初の4音のうちに属音へ届く主唱には変応が選ばれ、その4音の範囲で主唱の G には C が応えます。`tonal_answer_dominant_mapping` ルールが読むのは最初の音だけ（C に G が応える）で、曲げられた4音目は `imitation_entry_match` が検査します。',
     },
     time: '4/4',
     bars: 2,
@@ -218,8 +224,8 @@ export const fugueBachExamples: Record<string, StaffExampleDef> = {
       ja: 'ソプラノが応唱を歌うあいだ、アルトの対主題は一度も休まず窓のすべての4分音符位置を満たしています。',
     },
     caption: {
-      en: "Bars 3–4 of the C minor fugue: the answer above, the countersubject below — a falling sixteenth scale, a register leap, then climbing eighths. Notice what it never does: rest. Every quarter-beat of the answer's window has the countersubject sounding, which is literally the check `countersubject_continuous` performs. The pair is built to be reused with the voices exchanged; chapter 2's invertible-counterpoint rules police that property, and bars 7–8 of the same fugue cash it in.",
-      ja: 'ハ短調フーガの第3〜4小節。上が応唱、下が対主題——下行する16分音符の音階、音域の跳躍、そして上っていく8分音符。決してしないことに注目してください。休むことです。応唱の窓のすべての4分音符位置で対主題が鳴っている——`countersubject_continuous` が行う検査は文字どおりこれです。このペアは上下を入れ替えて再利用される前提で書かれており、その性質は第2章の転回対位法ルールが見張ります。同じフーガの第7〜8小節が、その投資を回収する瞬間です。',
+      en: "Bars 3–4 of the C minor fugue: the answer above, the countersubject below. The first E♭ is the last note of the subject; the countersubject starts with a sixteenth-note scale falling from C, leaps up to E♭, and steps down in eighths to A♮ before turning back toward G. Notice what it never does: rest. Every quarter-beat of the answer's window has the countersubject sounding, which is literally the check `countersubject_continuous` performs. The pair is built to be reused with the voices exchanged; chapter 2's invertible-counterpoint rules police that property, and bars 7–8 of the same fugue cash it in.",
+      ja: 'ハ短調フーガの第3〜4小節。上が応唱、下が対主題です。最初の E♭ は主唱の最後の音で、対主題は C から下行する16分音符の音階で始まり、E♭ へ跳び上がって、8分音符で A♮ まで順次下がってから G の方へ向きを変えます。決してしないことに注目してください。休むことです。応唱の窓のすべての4分音符位置で対主題が鳴っている——`countersubject_continuous` が行う検査は文字どおりこれです。このペアは上下を入れ替えて再利用される前提で書かれており、その性質は第2章の転回対位法ルールが見張ります。同じフーガの第7〜8小節が、その投資を回収する瞬間です。',
     },
     time: '4/4',
     bars: 2,
@@ -278,7 +284,7 @@ export const fugueBachExamples: Record<string, StaffExampleDef> = {
       {
         kind: 'bracket',
         label: 'no rests anywhere in the window',
-        fromLower: 0,
+        fromLower: 1,
         toLower: 19,
         color: GREEN,
       },
@@ -286,19 +292,19 @@ export const fugueBachExamples: Record<string, StaffExampleDef> = {
   },
 
   bachEpisode: {
-    ruleIds: ['episode_motif_derived', 'sequence_pattern_consistency'],
+    ruleIds: ['sequence_pattern_consistency'],
     badge: { en: 'From Bach', ja: 'バッハの実例' },
     title: {
       en: 'Bach: BWV 847 — the first episode climbs by step',
       ja: 'バッハ: BWV 847 — 一段ずつ上る最初の嬉遊部',
     },
     diagnosis: {
-      en: "The subject's head cell is restated one diatonic step higher each half bar while the alto runs counter-scales.",
-      ja: '主題の頭の音型が半小節ごとに1度ずつ上に置き直され、アルトが対になる音階走句を走らせます。',
+      en: "The subject's head cell is restated one scale step higher each half bar while the alto runs counter-scales.",
+      ja: '主題の頭の音型が半小節ごとに音階上で1度ずつ上に置き直され、アルトが対になる音階走句を走らせます。',
     },
     caption: {
-      en: "Bars 5–6 of the C minor fugue — the bridge between the answer (bars 3–4) and the bass entry (bars 7–8). The episode's material is not new: the soprano's sixteenth cell E♭–D–E♭ is the subject's opening neighbour figure, restated exactly one step higher each half bar — E♭, then F, then G — while the alto answers with rising sixteenth runs in its own sequence. Derived material, exact steps: the two contracts `episode_motif_derived` and `sequence_pattern_consistency` check. The soprano's last F is tied on into bar 7, where the bass entry — the passage chapter 2 quotes for invertible counterpoint — takes over.",
-      ja: 'ハ短調フーガの第5〜6小節——応唱（第3〜4小節）とバスの入り（第7〜8小節）をつなぐ橋です。嬉遊部の素材は新作ではありません。ソプラノの16分音符のセル E♭–D–E♭ は主題冒頭の刺繍音型そのもので、半小節ごとに正確に1度ずつ上——E♭、F、G——へ置き直されます。アルトも上行する16分音符の走句で自分のゼクエンツを答えます。導出された素材と正確な段——`episode_motif_derived` と `sequence_pattern_consistency` が検査する二つの契約です。ソプラノ最後の F は第7小節へタイでつながれ、そこでバスの入り——第2章が転回対位法の実例として引用するパッセージ——が引き継ぎます。',
+      en: "Bars 5–6 of the C minor fugue — the bridge between the answer (bars 3–4) and the bass entry (bars 7–8). The episode's material is not new: the soprano's sixteenth cell E♭–D–E♭ is the subject's opening neighbour figure, restated one scale step higher each half bar — E♭, then F, then G — while the alto answers with rising sixteenth runs in its own sequence. It is a tonal sequence: the neighbour is a half step in the first statement (E♭–D) and a whole step in the next two (F–E♭, G–F). The engine's `sequence_pattern_consistency` is diatonic too: it expects each step to move the seed by scale degrees in the key, so Bach's version passes, whether declared as one sequence or step by step as the engine's fugue builder declares its episodes. The soprano's last F is tied on into bar 7, where the bass entry — the passage chapter 2 quotes for invertible counterpoint — takes over.",
+      ja: 'ハ短調フーガの第5〜6小節——応唱（第3〜4小節）とバスの入り（第7〜8小節）をつなぐ橋です。嬉遊部の素材は新作ではありません。ソプラノの16分音符のセル E♭–D–E♭ は主題冒頭の刺繍音型そのもので、半小節ごとに音階上で1度ずつ上——E♭、F、G——へ置き直されます。アルトも上行する16分音符の走句で自分のゼクエンツを答えます。これは調的ゼクエンツで、刺繍音は最初が半音（E♭–D）、続く二つが全音（F–E♭、G–F）です。エンジンの `sequence_pattern_consistency` も全音階的で、各段が種を調の音階上の度数で動かしていることを求めます。そのためバッハの形は、1つのゼクエンツとして宣言しても、エンジンのフーガビルダーのように段ごとに宣言しても通ります。ソプラノ最後の F は第7小節へタイでつながれ、そこでバスの入り——第2章が転回対位法の実例として引用するパッセージ——が引き継ぎます。',
     },
     time: '4/4',
     bars: 2,
@@ -358,27 +364,27 @@ export const fugueBachExamples: Record<string, StaffExampleDef> = {
     ],
     issues: [
       { kind: 'bracket', label: "the subject's head cell", fromUpper: 1, toUpper: 3, color: AMBER },
-      { kind: 'bracket', label: 'one step higher', fromUpper: 6, toUpper: 8, color: GREEN },
+      { kind: 'bracket', label: 'one scale step higher', fromUpper: 6, toUpper: 8, color: GREEN },
       { kind: 'bracket', label: 'and again', fromUpper: 11, toUpper: 13, color: GREEN },
     ],
   },
 
   bachCanon: {
-    ruleIds: ['imitation_entry_match'],
+    ruleIds: [],
     badge: { en: 'From Bach', ja: 'バッハの実例' },
     title: {
       en: 'Bach: Goldberg Variations — canon at the ninth',
       ja: 'バッハ: ゴルトベルク変奏曲 — 9度のカノン',
     },
     diagnosis: {
-      en: 'The follower restates the leader exactly one bar later and exactly a ninth higher — semitone for semitone.',
-      ja: '後続声部が先行声部を、ちょうど1小節遅れ・ちょうど9度上で——半音単位で正確に——再現します。',
+      en: 'The follower restates the leader one bar later and a ninth higher; in this opening every pair is a major ninth.',
+      ja: '後続声部が先行声部を1小節遅れ・9度上で再現します。この冒頭では、どの組も長9度です。',
     },
     caption: {
-      en: 'Variation 27 (BWV 988), the last canon of the set and the only one without a free bass: two voices, nothing else. Whatever the leader plays, the follower replays one bar later, a major ninth (14 semitones) higher — so exactly that even the C♯ survives the trip. This is the contract `imitation_entry_match` verifies, with both numbers explicit: enter at `leader.tick + distance`, sound at `leader.pitch + interval`. While the follower repeats the opening, the leader has already moved on to sparse interjections — the texture that keeps a strict canon breathing.',
-      ja: '第27変奏（BWV 988）。曲集最後のカノンであり、自由バスを持たない唯一のカノン——二声だけ、他には何もありません。先行声部が歌ったものを、後続声部は1小節遅れ・長9度（14半音）上でそのまま歌い直します。あまりに正確なので、C♯ までそのまま旅をします。これこそ `imitation_entry_match` が検証する契約で、二つの数値が明示されています。`先行声部のティック + 時間差` で入り、`先行声部の音高 + 音程差` で歌うこと。後続声部が冒頭を繰り返すあいだ、先行声部はすでに次へ進み、まばらな合いの手を打っています——厳格なカノンに息をさせるテクスチュアです。',
+      en: "Variation 27 (BWV 988), the last canon of the set and the only one without a free bass: two voices, nothing else. Whatever the leader plays, the follower replays one bar later, a ninth higher. In these two bars every pair happens to be a major ninth (14 semitones), so the follower needs a C♯. Bach's canons are diatonic, though: the follower moves along the G major scale, so a leader's B or F♯ is answered a minor ninth higher, by C or G. While the follower repeats the opening, the leader has already moved on to sparse interjections — the texture that keeps a strict canon breathing.",
+      ja: '第27変奏（BWV 988）。曲集最後のカノンであり、自由バスを持たない唯一のカノン——二声だけ、他には何もありません。先行声部が歌ったものを、後続声部は1小節遅れ・9度上で歌い直します。この2小節ではどの組もたまたま長9度（14半音）なので、後続声部には C♯ が必要になります。ただしバッハのカノンは全音階的です。後続声部はト長調の音階に沿って動くため、先行声部の B や F♯ には、短9度上の C や G が応えます。後続声部が冒頭を繰り返すあいだ、先行声部はすでに次へ進み、まばらな合いの手を打っています——厳格なカノンに息をさせるテクスチュアです。',
     },
-    time: '3/4',
+    time: '6/8',
     bars: 2,
     keySignature: 'G',
     width: 680,
@@ -421,7 +427,7 @@ export const fugueBachExamples: Record<string, StaffExampleDef> = {
       { kind: 'bracket', label: 'leader', fromLower: 0, toLower: 9, color: AMBER },
       {
         kind: 'bracket',
-        label: '+1 bar, +a ninth — verbatim',
+        label: '+1 bar, a 9th higher',
         fromUpper: 1,
         toUpper: 10,
         color: GREEN,
@@ -437,12 +443,12 @@ export const fugueBachExamples: Record<string, StaffExampleDef> = {
       ja: 'バッハ: 平均律 I 巻 ハ長調フーガ — 1拍差のストレッタ',
     },
     diagnosis: {
-      en: 'The alto starts the subject one beat after the soprano, a fourth below — the leader is only four notes in.',
-      ja: 'アルトはソプラノの1拍後、4度下で主題を開始します。先行声部はまだ4音目です。',
+      en: "The alto starts the subject one beat after the soprano, an eleventh below, entering together with the leader's third note.",
+      ja: 'アルトはソプラノの1拍後、11度下で主題を開始します。先行声部の3音目と同時の入りです。',
     },
     caption: {
-      en: 'Bars 7–8 of the C major fugue (WTC I, BWV 846), the fugue famous for being built almost entirely of stretto. The soprano begins the subject; one beat later the alto begins it too, a fourth below, and both statements run complete. A genuine overlap and an exact transposition — the two things `stretto_overlap_valid` demands. (The bass voice of these bars is omitted for clarity.)',
-      ja: 'ハ長調フーガ（平均律 I 巻、BWV 846）の第7〜8小節。ほぼ全編がストレッタでできていることで有名なフーガです。ソプラノが主題を歌い始めると、わずか1拍後にアルトが4度下で同じ主題を始め、どちらも最後まで歌い切ります。本物の重なりと正確な移調——`stretto_overlap_valid` が要求する二つがそのまま並んでいます。（この小節のバス声部は見やすさのため省略しています。）',
+      en: 'Bars 7–8 of the C major fugue (WTC I, BWV 846), the fugue famous for being built almost entirely of stretto. The soprano begins the subject; one beat later the alto begins it too, an octave and a fourth (an eleventh) below, and both statements run complete. A genuine overlap and an exact transposition — the two things `stretto_overlap_valid` demands. (The bass voice of these bars is omitted for clarity.)',
+      ja: 'ハ長調フーガ（平均律 I 巻、BWV 846）の第7〜8小節。ほぼ全編がストレッタでできていることで有名なフーガです。ソプラノが主題を歌い始めると、わずか1拍後にアルトが1オクターヴと4度（11度）下で同じ主題を始め、どちらも最後まで歌い切ります。本物の重なりと正確な移調——`stretto_overlap_valid` が要求する二つがそのまま並んでいます。（この小節のバス声部は見やすさのため省略しています。）',
     },
     time: '4/4',
     bars: 2,
@@ -496,7 +502,7 @@ export const fugueBachExamples: Record<string, StaffExampleDef> = {
       { kind: 'bracket', label: 'leader', fromUpper: 1, toUpper: 8, color: AMBER },
       {
         kind: 'bracket',
-        label: 'follower: one beat later, a 4th below',
+        label: 'follower: one beat later, an 11th below',
         fromLower: 2,
         toLower: 9,
         color: GREEN,

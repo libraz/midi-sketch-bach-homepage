@@ -22,8 +22,8 @@ export const referenceAdditionBachExamples: Record<string, StaffExampleDef> = {
       ja: '表示した主唱の冒頭が、アルトの実応で 5 半音下に現れます。',
     },
     caption: {
-      en: 'In the "Little" Fugue in G minor (BWV 578), the upper staff quotes the soprano in mm. 1–2 and the lower staff quotes the alto in mm. 6–7. The 11 displayed pitches and their durations match after a transposition of −5 semitones, a perfect fourth down. The full subject continues beyond these two bars; this comparison covers its opening only. The staves are aligned for comparison and play sequentially, so they are not simultaneous voices.',
-      ja: 'ト短調「小フーガ」（BWV 578）では、上段に第 1〜2 小節のソプラノ、下段に第 6〜7 小節のアルトを引用します。表示した 11 音は音価を保ったまま 5 半音、すなわち完全 4 度下へ移調されています。主唱全体はこの 2 小節の後も続くため、ここで比べるのは冒頭だけです。上下段は比較のためにそろえたもので、順に再生され、同時に鳴る声部ではありません。',
+      en: 'In the "Little" Fugue in G minor (BWV 578), the upper staff quotes the soprano in mm. 1–2 and the lower staff quotes the alto in mm. 6–7. The 11 displayed pitches and their durations match after a transposition of −5 semitones, a perfect fourth down. The full subject continues beyond these two bars; this comparison covers its opening only. The subject leaps straight from tonic to dominant (G–D), the textbook trigger for a tonal answer, and the engine would answer it tonally with D–G; Bach keeps the answer real. The staves are aligned for comparison and play sequentially, so they are not simultaneous voices.',
+      ja: 'ト短調「小フーガ」（BWV 578）では、上段に第 1〜2 小節のソプラノ、下段に第 6〜7 小節のアルトを引用します。表示した 11 音は音価を保ったまま 5 半音、すなわち完全 4 度下へ移調されています。主唱全体はこの 2 小節の後も続くため、ここで比べるのは冒頭だけです。主唱は主音から属音へいきなり跳躍します（G–D）。教科書では変応を選ぶ典型的な条件で、エンジンなら D–G と変応で応えますが、バッハは実応のままにしています。上下段は比較のためにそろえたもので、順に再生され、同時に鳴る声部ではありません。',
     },
     time: '4/4',
     bars: 2,
@@ -116,7 +116,11 @@ export const referenceAdditionBachExamples: Record<string, StaffExampleDef> = {
   // Source: reference corpus BWV869_prelude.json; manual track m.3,
   // beats 8–12, as an alto/bass reduction.
   bachSuspensionNineEight: {
-    ruleIds: ['suspension_preparation', 'suspension_resolution_step_down'],
+    ruleIds: [
+      'suspension_preparation',
+      'suspension_metrical_accent',
+      'suspension_resolution_step_down',
+    ],
     badge: { en: 'From Bach', ja: 'バッハの実例' },
     title: {
       en: 'Bach: WTC I Prelude in B minor (BWV 869) — a displaced 9–8 suspension',

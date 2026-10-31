@@ -140,8 +140,8 @@ export const formConstraintBachExamples: Record<string, StaffExampleDef> = {
       ja: '8分音符と4分音符の主題、途切れない16分音符の対旋律、8分音符で歩くペダル——どの声部も他の影になりません。',
     },
     caption: {
-      en: "Bar 3 of the E♭ major organ trio sonata (BWV 525): one manual takes the theme while the other spins the continuous sixteenth line, and the pedal walks underneath. Three voices, three rhythmic grids — at almost every note boundary the other voices are either holding or moving the other way. This is the texture `voice_independence_threshold` scores toward: every voice pair measured on rhythmic offset and contrary/oblique motion, failing the piece if any pair drops below the threshold. (The theme's last G is tied on into the next bar; the excerpt clips it at the barline.)",
-      ja: '変ホ長調のオルガン・トリオソナタ（BWV 525）第3小節。片方の手鍵盤が主題を取り、もう片方が途切れない16分音符の線を紡ぎ、ペダルがその下を歩きます。三つの声部に三つのリズムグリッド——ほぼすべての音の変わり目で、他の声部は保持しているか、反対へ動いています。これが `voice_independence_threshold` が目指して採点するテクスチュアです。すべての声部ペアがリズムのずれと反行・斜行で測られ、どこかのペアがしきい値を割れば曲は失敗します。（主題最後の G は次の小節へタイでつながれており、譜例は小節線で切り上げています。）',
+      en: "Bar 3 of the E♭ major organ trio sonata (BWV 525): one manual takes the theme while the other spins the continuous sixteenth line, and the pedal walks underneath. Three voices, three rhythmic grids — at almost every note boundary the other voices are either holding or moving the other way. This is the texture `voice_independence_threshold` scores toward: every voice pair is measured on rhythmic offset and contrary/oblique motion, and the section fails when the mean of the three pair scores drops below 0.6. (The theme's last G is tied on into the next bar; the excerpt clips it at the barline.)",
+      ja: '変ホ長調のオルガン・トリオソナタ（BWV 525）第3小節。片方の手鍵盤が主題を取り、もう片方が途切れない16分音符の線を紡ぎ、ペダルがその下を歩きます。三つの声部に三つのリズムグリッド——ほぼすべての音の変わり目で、他の声部は保持しているか、反対へ動いています。これが `voice_independence_threshold` が目指して採点するテクスチュアです。すべての声部ペアがリズムのずれと反行・斜行で測られ、三つのペアのスコアの平均が 0.6 を下回るとセクションは失敗します。（主題最後の G は次の小節へタイでつながれており、譜例は小節線で切り上げています。）',
     },
     time: '4/4',
     keySignature: 'Eb',

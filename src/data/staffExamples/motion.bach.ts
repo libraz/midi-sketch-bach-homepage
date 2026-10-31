@@ -173,8 +173,8 @@ export const motionBachExamples: Record<string, StaffExampleDef> = {
       ja: '二つのカノン声部は重なる音域にあります。この抜粋では、後続声部が入ると先行声部がその下へ潜ります。',
     },
     caption: {
-      en: "Variation 3 of the Goldbergs is a canon at the unison: the follower repeats the leader's line one bar later at the very same pitch. Same pitch means same register — and when the follower enters in bar 2 on the B the leader sang a bar ago, the leader has already stepped down to G, a third below it. The voices cross from the follower's first note in this excerpt; half a bar later the leader vaults an octave to G5 and order is restored. Bach accepts the tangle as the price of strict imitation — on a page, slurs and stems keep the lines legible. The engine's generic `voice_crossing` rule rejects this Goldberg crossing. Its one-onset allowance is limited to the Trio Sonata's upper-voice policy and does not apply here. The ground bass below the two canonic voices is omitted here.",
-      ja: 'ゴルトベルク変奏曲の第3変奏は同度のカノンです。後続声部は先行声部の線を、1小節遅れで*まったく同じ高さ*のままなぞります。同じ高さということは同じ音域ということ——第2小節、先行声部が1小節前に歌った B の音で後続声部が入ってくるとき、先行声部自身はすでに3度下の G へ降りています。この抜粋では後続声部の最初の音から交差し、半小節後、先行声部はオクターヴ跳躍で G5 へ駆け上がって上下が元に戻ります。バッハは厳格な模倣の一部としてここでこのもつれを許しています——紙の上ではスラーと符尾が線を読み分けさせてくれるからです。エンジンの一般的な `voice_crossing` 規則は、このゴルトベルクの交差を拒否します。1オンセットだけの許可はトリオ・ソナタの上声部ポリシーに限られ、この例には適用されません。二つのカノン声部の下を歩く低音は省略しています。',
+      en: "Variation 3 of the Goldbergs is a canon at the unison: the follower repeats the leader's line one bar later at the very same pitch. Same pitch means same register — and when the follower enters in bar 2 on the B the leader sang a bar ago, the leader has already stepped down to G, a third below it. The voices cross from the follower's first note in this excerpt; one dotted-quarter pulse later the leader vaults an octave to G5 and order is restored. Bach accepts the tangle as the price of strict imitation — on a page, slurs and stems keep the lines legible. The engine's generic `voice_crossing` rule rejects this Goldberg crossing. Its one-onset allowance is limited to the Trio Sonata's upper-voice policy and does not apply here. The ground bass below the two canonic voices is omitted here.",
+      ja: 'ゴルトベルク変奏曲の第3変奏は同度のカノンです。後続声部は先行声部の線を、1小節遅れで*まったく同じ高さ*のままなぞります。同じ高さということは同じ音域ということ——第2小節、先行声部が1小節前に歌った B の音で後続声部が入ってくるとき、先行声部自身はすでに3度下の G へ降りています。この抜粋では後続声部の最初の音から交差し、付点4分音符一つ分あと、先行声部はオクターヴ跳躍で G5 へ駆け上がって上下が元に戻ります。バッハは厳格な模倣の一部としてここでこのもつれを許しています——紙の上ではスラーと符尾が線を読み分けさせてくれるからです。エンジンの一般的な `voice_crossing` 規則は、このゴルトベルクの交差を拒否します。1オンセットだけの許可はトリオ・ソナタの上声部ポリシーに限られ、この例には適用されません。二つのカノン声部の下を歩く低音は省略しています。',
     },
     time: '12/8',
     bars: 2,
@@ -213,7 +213,7 @@ export const motionBachExamples: Record<string, StaffExampleDef> = {
     lower: [
       { key: 'b/4', duration: 'hd', rest: true },
       { key: 'b/4', duration: 'hd', rest: true },
-      { key: 'b/4', duration: 'qd', annotation: 'unison', color: GREEN, tie: true },
+      { key: 'b/4', duration: 'qd', annotation: 'entry', color: GREEN, tie: true },
       { key: 'b/4', duration: '16' },
       { key: 'c/5', duration: '16' },
       { key: 'd/5', duration: '16' },
@@ -253,8 +253,8 @@ export const motionBachExamples: Record<string, StaffExampleDef> = {
       ja: '第7小節では対主題（青）が主唱の上にあり、第20小節ではバッハが同じペアを裏返して、対主題が下を走る。それでも全ての音程が成立している。',
     },
     caption: {
-      en: 'The same subject and countersubject from the C minor fugue (WTC I, BWV 847), at two points in the piece. Toggle between them and follow the blue line: at bar 7 the countersubject sits above the subject; at bar 20 the pair is turned over and the same countersubject runs below — the two voices trade octaves note for note. The engine checks parallel octaves with `invertible_at_octave`; `vertical_dissonance` judges any fourth against the actual bass of the complete texture. (A third voice is dropped at each spot for clarity.)',
-      ja: 'ハ短調フーガ（平均律 I 巻、BWV 847）の、同じ主唱と対主題。曲中の二か所です。トグルで切り替えて青い線を目で追ってください。第7小節では対主題が主唱の上にあり、第20小節ではペアが裏返って同じ対主題が下を走ります——二つの声部が、音はそのままにオクターヴを交換します。エンジンは8度並行を `invertible_at_octave` で検査し、4度は完全なテクスチュアで実際に鳴るバスを基準に `vertical_dissonance` で判定します。（各所で中声部は見やすさのため省略しています。）',
+      en: 'The same subject and countersubject from the C minor fugue (WTC I, BWV 847), at two points in the piece. Toggle between them and follow the blue line: at bar 7 the countersubject sits above the subject; at bar 20 the pair is turned over and the same countersubject runs below — the two voices trade octaves note for note. Watch beat 4 of the first bar: in bar 7 the countersubject’s G stands a twelfth (a compound fifth) above the subject’s C; in bar 20 the same two notes form a fourth, C over G. That fourth is safe because the omitted third voice holds E♭ in the bass beneath both, so C and G are each consonant above the real bass. The engine checks parallel octaves with `invertible_at_octave`; `vertical_dissonance` judges any fourth against the actual bass of the complete texture. (A third voice is dropped at each spot for clarity.)',
+      ja: 'ハ短調フーガ（平均律 I 巻、BWV 847）の、同じ主唱と対主題。曲中の二か所です。トグルで切り替えて青い線を目で追ってください。第7小節では対主題が主唱の上にあり、第20小節ではペアが裏返って同じ対主題が下を走ります——二つの声部が、音はそのままにオクターヴを交換します。第1小節の4拍目に注目してください。第7小節では対主題の G が主唱の C の12度上（オクターヴを加えた5度）にあり、第20小節では同じ二音が C と G の4度になります。この4度が問題にならないのは、省略した第3声部がバスで E♭ を鳴らしていて、C も G もその本当のバスに対して協和するからです。エンジンは8度並行を `invertible_at_octave` で検査し、4度は完全なテクスチュアで実際に鳴るバスを基準に `vertical_dissonance` で判定します。（各所で第3声部は見やすさのため省略しています。）',
     },
     time: '4/4',
     bars: 2,
@@ -324,6 +324,7 @@ export const motionBachExamples: Record<string, StaffExampleDef> = {
         toLower: 9,
         color: SUBJ_GRAY,
       },
+      { kind: 'vertical', label: 'P12', upperIndex: 9, lowerIndex: 8, color: AMBER },
     ],
     variants: [
       { id: 'bar7', label: { en: 'bar 7', ja: '第7小節' }, override: {} },
@@ -391,6 +392,7 @@ export const motionBachExamples: Record<string, StaffExampleDef> = {
               toLower: 10,
               color: CS_BLUE,
             },
+            { kind: 'vertical', label: 'P4', upperIndex: 8, lowerIndex: 9, color: AMBER },
           ],
         },
       },

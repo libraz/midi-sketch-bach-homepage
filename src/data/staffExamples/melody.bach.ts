@@ -19,8 +19,8 @@ export const melodyBachExamples: Record<string, StaffExampleDef> = {
       ja: 'C へ向かう上行で第6音と第7音を半音上げ——ハ短調の A♮ と B♮——すべてのステップを歌える幅に保ちます。',
     },
     caption: {
-      en: 'The first bar of the Fifth Cello Suite (BWV 1011), in C minor. The opening C hangs in the air, then the line climbs from G straight through A♮ and B♮ back to C. The key signature says A♭ and B♭; written that way, the ascent would contain the augmented second A♭→B♮ — the leap-sized "step" the previous figure shows being rejected. Bach raises both degrees in this local ascent, matching the validator\'s key-aware spelling check. The later descent through E♭ shows one context for these raised degrees; in Bach, sixth and seventh degrees vary with harmony and voice leading rather than following an ascending-only rule. (The opening C sounds over its lower octave in the source; the double stop is omitted here.)',
-      ja: '無伴奏チェロ組曲第5番（BWV 1011）の第1小節、ハ短調です。冒頭の C が空中に保持されたあと、線は G から A♮、B♮ を踏んでまっすぐ C へ登ります。調号は A♭ と B♭ を指定しています。そのまま書けば上行には A♭→B♮ の増2度——前の譜例で退けられた、跳躍サイズの「ステップ」——が含まれてしまいます。バッハはこの箇所の上行で2音を半音上げ、検証器の調を考慮した綴りの判定と対応させています。後半の E♭ への下行は、このような音高の一例です。バッハの第6音・第7音は、上行だけの規則ではなく、和声と声部進行に応じて変化します。（原曲では冒頭の C は1オクターヴ下の音との重音です。ここでは省略しています。）',
+      en: 'The first bar of the Fifth Cello Suite (BWV 1011), in C minor. The opening C hangs in the air, then the line climbs from G straight through A♮ and B♮ back to C. The key signature says A♭ and B♭; written that way, the ascent would contain the augmented second A♭→B♮ — the leap-sized "step" the previous figure shows being rejected. Bach raises both degrees in this local ascent, matching the validator\'s key-aware spelling check. Raised degrees are not reserved for rising lines: the countersubject of the C minor fugue (chapter 6) descends C–B♮–A♮–G over a dominant chord. (The opening C sounds over its lower octave in the source; the double stop is omitted here.)',
+      ja: '無伴奏チェロ組曲第5番（BWV 1011）の第1小節、ハ短調です。冒頭の C が空中に保持されたあと、線は G から A♮、B♮ を踏んでまっすぐ C へ登ります。調号は A♭ と B♭ を指定しています。そのまま書けば上行には A♭→B♮ の増2度——前の譜例で退けられた、跳躍サイズの「ステップ」——が含まれてしまいます。バッハはこの箇所の上行で2音を半音上げ、検証器の調を考慮した綴りの判定と対応させています。上げた音度は上行専用ではありません。ハ短調フーガの対主題（第6章）は、属和音の上で C–B♮–A♮–G と下行します。（原曲では冒頭の C は1オクターヴ下の音との重音です。ここでは省略しています。）',
     },
     time: '4/4',
     keySignature: 'Cm',
@@ -111,8 +111,8 @@ export const melodyBachExamples: Record<string, StaffExampleDef> = {
       ja: 'B♯ から E への上行は綴りでは減4度ですが、響きは4半音で長3度と同じ幅です。旋律はこの跳躍のあと順次進行します。',
     },
     caption: {
-      en: 'The subject of the C♯ minor fugue (WTC I, BWV 849) contains the notated leap B♯→E. Its spelling names a diminished fourth; its sounding size is four semitones, equal to a major third in 12-tone equal temperament. This is a melodic interval, so the example does not classify a vertical dissonance. `diminished_melodic` checks the semitone span and leaves this four-semitone leap alone; the following E→D♯ moves by step. The notation keeps the chromatic voice leading visible.',
-      ja: '嬰ハ短調フーガ（平均律 I 巻、BWV 849）の主唱には、記譜上 B♯→E の跳躍があります。綴りは減4度ですが、響きの幅は4半音で、12平均律では長3度と同じです。これは旋律音程なので、縦の不協和として分類する例ではありません。`diminished_melodic` は半音数を検査し、この4半音の跳躍を対象にしません。その後の E→D♯ は順次進行です。記譜は半音階的な声部進行を示します。',
+      en: 'The subject of the C♯ minor fugue (WTC I, BWV 849) contains the notated leap B♯→E. Its spelling names a diminished fourth; its sounding size is four semitones, equal to a major third in 12-tone equal temperament. `diminished_melodic` checks the semitone span and leaves this four-semitone leap alone; the following E→D♯ moves by step. B♯ is the leading tone of C♯ minor, yet it leaps away instead of rising to C♯: the subject circles the tonic rather than cadencing on it. The engine asks a leading tone to rise only when its harmonic plan puts it under dominant harmony. Bach notates the fugue alla breve (two half-note beats per bar); the excerpt keeps his note values in 4/4.',
+      ja: '嬰ハ短調フーガ（平均律 I 巻、BWV 849）の主唱には、記譜上 B♯→E の跳躍があります。綴りは減4度ですが、響きの幅は4半音で、12平均律では長3度と同じです。`diminished_melodic` は半音数を検査し、この4半音の跳躍を対象にしません。その後の E→D♯ は順次進行です。B♯ は嬰ハ短調の導音ですが、C♯ へ上がらずに跳躍で離れます。この主題は主音で終止するのではなく、主音の周りを回るからです。エンジンが導音に上行を求めるのは、和声計画がその音を属和音の下に置いたときだけです。バッハはこのフーガを2分の2拍子（アラ・ブレーヴェ）で記譜しています。譜例は音価をそのままに4/4で示しています。',
     },
     time: '4/4',
     bars: 3,
