@@ -331,6 +331,8 @@ export default defineConfig({
           { text: 'ドキュメント', link: '/ja/docs/getting-started' },
           { text: 'GitHub', link: githubUrl },
         ],
+        outline: { label: 'このページの内容' },
+        docFooter: { prev: '前のページ', next: '次のページ' },
         sidebar: {
           '/ja/docs/': [
             {
