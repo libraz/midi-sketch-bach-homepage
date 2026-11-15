@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { barBeatAtTick, totalBars } from '@/utils/tempoMap'
-import type { EventData } from '@/wasm/index'
+import type { EventData, NoteEvent } from '@/wasm/index'
 import { createCanvasCache, ensureCanvasSize } from './piano-roll/canvas'
-import { MINIMAP_HEIGHT, PIANO_KEY_WIDTH, SEMITONE_PADDING } from './piano-roll/constants'
-import { drawIdleTracery, drawWaveOverlay } from './piano-roll/decorations'
+import {
+  MINIMAP_HEIGHT,
+  MINIMAP_TEXTURE_HEIGHT,
+  PIANO_KEY_WIDTH,
+  REVEAL_MS,
+  SEMITONE_PADDING,
+} from './piano-roll/constants'
+import { drawIdleTracery, drawRevealFront, drawWaveOverlay } from './piano-roll/decorations'
 import { buildMinimapTexture, drawMinimap } from './piano-roll/minimap'
 import { collectAllNotes, getVisibleTickRange, pitchRange } from './piano-roll/notes'
 import {
@@ -12,10 +18,13 @@ import {
   createProjection,
   drawBackgroundLanes,
   drawBarGrid,
+  drawHoverLine,
   drawNotes,
   drawPianoKeys,
   drawPlayhead,
+  type Projection,
   type SceneLayout,
+  soundingPitches,
 } from './piano-roll/scene'
 
 const props = defineProps<{
@@ -34,6 +43,7 @@ const minimapRef = ref<HTMLCanvasElement | null>(null)
 let resizeObserver: ResizeObserver | null = null
 let playRafId: number | null = null
 let idleRafId: number | null = null
+let pausedRafId: number | null = null
 
 // Cached canvas dimensions to avoid unnecessary buffer resets (one per canvas).
 const mainCache = createCanvasCache()
@@ -45,27 +55,51 @@ let lastPlayTick = 0
 /** Pre-computed minimap note density texture (regenerated on eventData change) */
 let minimapTexture: OffscreenCanvas | null = null
 
-/** Reference tick that drives the windowed view: live while playing, else paused. */
+/** Flattened notes and padded pitch range, rebuilt once per piece rather than per frame. */
+let pieceNotes: NoteEvent[] = []
+let piecePitch = { minPitch: 0, maxPitch: 0 }
+
+/** Tick under an in-progress minimap drag; the view previews it, audio seeks on release. */
+let scrubTick: number | null = null
+/** Hover positions (ticks) for the minimap and main-roll guide lines. */
+let minimapHoverTick: number | null = null
+let mainHoverTick: number | null = null
+
+/** When the current piece arrived, for the left-to-right "ink" reveal. */
+let revealStart = 0
+let reduceMotion = false
+
+/** Layout and projection of the last main-roll frame, for pointer → tick mapping. */
+let lastFrame: { layout: SceneLayout; proj: Projection } | null = null
+
+/** Reference tick that drives the windowed view: scrub preview, live tick, or paused tick. */
 function currentRefTick(): number {
+  if (scrubTick !== null) return scrubTick
   return props.isPlaying ? props.currentTick : lastPlayTick
 }
 
-/** Computed bar position label */
-const barLabel = computed(() => {
-  const eventData = props.eventData
-  if (!eventData) return ''
-
+function barLabel(eventData: EventData, refTick: number): string {
   const totalTicks = eventData.total_ticks || 1
-  const refTick = currentRefTick()
   const currentBar = refTick > 0 ? barBeatAtTick(refTick, eventData).bar : 1
-
   return `${currentBar} / ${totalBars(eventData, totalTicks)}`
-})
+}
 
-/** Render the minimap canvas */
+function easeOutCubic(t: number): number {
+  return 1 - (1 - t) ** 3
+}
+
+/** Reveal progress 0–1 of the current piece. */
+function revealProgress(now: number): number {
+  if (reduceMotion || revealStart === 0) return 1
+  return easeOutCubic(Math.min((now - revealStart) / REVEAL_MS, 1))
+}
+
+// ── Minimap ──────────────────────────────────────────────────────────────────
+
 function renderMinimap() {
   const canvas = minimapRef.value
-  if (!canvas) return
+  const eventData = props.eventData
+  if (!canvas || !eventData) return
 
   const ctx = canvas.getContext('2d')
   if (!ctx) return
@@ -73,77 +107,98 @@ function renderMinimap() {
   const { width, height } = ensureCanvasSize(canvas, ctx, mmCache)
   if (width <= 0 || height <= 0) return
 
-  const eventData = props.eventData
-  if (!eventData) return
-
+  const refTick = currentRefTick()
   drawMinimap(ctx, {
     width,
     height,
     eventData,
     texture: minimapTexture,
-    barLabel: barLabel.value,
-    refTick: currentRefTick(),
-    isPlaying: props.isPlaying,
+    barLabel: barLabel(eventData, refTick),
+    refTick,
+    isPlaying: props.isPlaying && scrubTick === null,
+    hoverTick: scrubTick === null ? minimapHoverTick : null,
   })
 }
 
-/** Handle click on minimap to seek */
-function handleMinimapClick(e: MouseEvent) {
+/** Map a pointer x on the minimap to a tick, or null over the label well. */
+function minimapTickAt(clientX: number, clampToTrack: boolean): number | null {
   const canvas = minimapRef.value
-  if (!canvas) return
-
   const eventData = props.eventData
-  if (!eventData) return
+  if (!canvas || !eventData) return null
 
   const rect = canvas.getBoundingClientRect()
-  const clickX = e.clientX - rect.left
+  const x = clientX - rect.left
+  if (x < PIANO_KEY_WIDTH && !clampToTrack) return null
 
-  const labelWidth = PIANO_KEY_WIDTH
-  const drawWidth = rect.width - labelWidth
-
-  // Ignore clicks on the label area
-  if (clickX < labelWidth) return
-
-  const ratio = (clickX - labelWidth) / drawWidth
-  const totalTicks = eventData.total_ticks || 1
-  const targetTick = Math.round(Math.max(0, Math.min(ratio, 1)) * totalTicks)
-
-  emit('seek', targetTick)
+  const ratio = (x - PIANO_KEY_WIDTH) / (rect.width - PIANO_KEY_WIDTH)
+  return Math.round(Math.max(0, Math.min(ratio, 1)) * (eventData.total_ticks || 1))
 }
 
-/** Handle drag on minimap for scrubbing */
-let isDragging = false
-
-function handleMinimapMouseDown(e: MouseEvent) {
-  isDragging = true
-  handleMinimapClick(e)
-  window.addEventListener('mousemove', handleMinimapMouseMove)
-  window.addEventListener('mouseup', handleMinimapMouseUp)
+function handleMinimapPointerDown(e: PointerEvent) {
+  const tick = minimapTickAt(e.clientX, false)
+  if (tick === null) return
+  minimapRef.value?.setPointerCapture(e.pointerId)
+  scrubTick = Math.max(tick, 1)
 }
 
-function handleMinimapMouseMove(e: MouseEvent) {
-  if (!isDragging) return
-  handleMinimapClick(e)
+function handleMinimapPointerMove(e: PointerEvent) {
+  if (scrubTick !== null) {
+    scrubTick = Math.max(minimapTickAt(e.clientX, true) ?? scrubTick, 1)
+  } else if (e.pointerType === 'mouse') {
+    minimapHoverTick = minimapTickAt(e.clientX, false)
+  }
 }
 
-function handleMinimapMouseUp() {
-  isDragging = false
-  window.removeEventListener('mousemove', handleMinimapMouseMove)
-  window.removeEventListener('mouseup', handleMinimapMouseUp)
+function handleMinimapPointerUp(e: PointerEvent) {
+  if (scrubTick === null) return
+  minimapRef.value?.releasePointerCapture(e.pointerId)
+  const target = scrubTick
+  lastPlayTick = target
+  scrubTick = null
+  emit('seek', target)
 }
 
-// ── Idle Wave Animation (pre-generation only) ────────────────────────────────
+function handleMinimapPointerLeave() {
+  minimapHoverTick = null
+}
 
-/** Render idle Gothic tracery — shown only before first generation */
+// ── Main roll pointer ────────────────────────────────────────────────────────
+
+function mainTickAt(clientX: number): number | null {
+  const canvas = canvasRef.value
+  if (!canvas || !lastFrame || !props.eventData) return null
+  const x = clientX - canvas.getBoundingClientRect().left
+  if (x < PIANO_KEY_WIDTH) return null
+  const { layout } = lastFrame
+  const ratio = (x - PIANO_KEY_WIDTH) / (layout.width - PIANO_KEY_WIDTH)
+  return Math.round(layout.startTick + ratio * (layout.endTick - layout.startTick))
+}
+
+function handleMainPointerMove(e: PointerEvent) {
+  mainHoverTick = e.pointerType === 'mouse' ? mainTickAt(e.clientX) : null
+}
+
+function handleMainPointerLeave() {
+  mainHoverTick = null
+}
+
+function handleMainClick(e: MouseEvent) {
+  const tick = mainTickAt(e.clientX)
+  if (tick === null) return
+  const target = Math.max(tick, 1)
+  lastPlayTick = target
+  emit('seek', target)
+}
+
+// ── Idle tracery (pre-generation only) ──────────────────────────────────────
+
 function renderIdle(time: number) {
   const canvas = canvasRef.value
   if (!canvas) return
-
   const ctx = canvas.getContext('2d')
   if (!ctx) return
-
   const { width, height } = ensureCanvasSize(canvas, ctx, mainCache)
-  drawIdleTracery(ctx, width, height, time)
+  drawIdleTracery(ctx, width, height, reduceMotion ? 0 : time)
 }
 
 function startIdleLoop() {
@@ -162,76 +217,69 @@ function stopIdleLoop() {
   }
 }
 
-// ── Scene helpers ────────────────────────────────────────────────────────────
+// ── Scene ────────────────────────────────────────────────────────────────────
 
-/** Build the visible-window layout, or null when there is nothing to draw. */
-function buildLayout(
-  width: number,
-  height: number,
-  refTick: number,
-): { layout: SceneLayout; notes: ReturnType<typeof collectAllNotes>; events: EventData } | null {
+function buildLayout(width: number, height: number, refTick: number): SceneLayout | null {
   const eventData = props.eventData
-  if (!eventData?.tracks || eventData.tracks.length === 0) return null
-
-  const allNotes = collectAllNotes(eventData)
-  if (allNotes.length === 0) return null
-
-  const { minPitch, maxPitch } = pitchRange(allNotes, SEMITONE_PADDING)
+  if (!eventData || pieceNotes.length === 0) return null
   const totalTicks = eventData.total_ticks || props.duration
   const { startTick, endTick } = getVisibleTickRange(refTick, totalTicks, eventData)
-
-  return {
-    layout: { width, height, startTick, endTick, minPitch, maxPitch },
-    notes: allNotes,
-    events: eventData,
-  }
+  return { width, height, startTick, endTick, ...piecePitch }
 }
 
-// ── Main Note Render ─────────────────────────────────────────────────────────
-
-/** Save playback position on every frame so it survives stop() resetting currentTick to 0 */
-function trackPlayPosition() {
-  if (props.isPlaying && props.currentTick > 0) {
-    lastPlayTick = props.currentTick
-  }
-}
-
-function render() {
-  trackPlayPosition()
+/**
+ * Draw one frame of the note scene. `active` is the playing look (full notes,
+ * sounding glow, warm playhead); otherwise notes dim under the wave overlay.
+ */
+function renderScene(time: number, active: boolean) {
   const canvas = canvasRef.value
-  if (!canvas) return
-
+  const eventData = props.eventData
+  if (!canvas || !eventData) return
   const ctx = canvas.getContext('2d')
   if (!ctx) return
 
   const { width, height } = ensureCanvasSize(canvas, ctx, mainCache)
   clearBackground(ctx, width, height)
 
-  const built = buildLayout(width, height, currentRefTick())
-  if (!built) return
-  const { layout, notes, events } = built
+  const refTick = currentRefTick()
+  const layout = buildLayout(width, height, refTick)
+  if (!layout) return
   const proj = createProjection(layout)
+  lastFrame = { layout, proj }
+
+  const playTick = active ? refTick : 0
+  const reveal = revealProgress(performance.now())
+  const revealX = PIANO_KEY_WIDTH + (width - PIANO_KEY_WIDTH) * reveal
 
   drawBackgroundLanes(ctx, layout, proj)
-  drawBarGrid(ctx, layout, proj, events)
-  drawNotes(ctx, notes, layout, proj)
-  drawPianoKeys(ctx, layout, proj)
-  drawPlayhead(ctx, layout, proj, currentRefTick(), props.isPlaying)
+  drawBarGrid(ctx, layout, proj, eventData)
+
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(PIANO_KEY_WIDTH, 0, revealX - PIANO_KEY_WIDTH, height)
+  ctx.clip()
+  drawNotes(ctx, pieceNotes, layout, proj, active ? 1 : 0.4, playTick)
+  ctx.restore()
+  if (reveal < 1) drawRevealFront(ctx, revealX, height, reveal)
+
+  if (!active && !reduceMotion) drawWaveOverlay(ctx, width, height, time)
+  if (mainHoverTick !== null && scrubTick === null) {
+    drawHoverLine(ctx, layout, proj, mainHoverTick, eventData)
+  }
+  drawPlayhead(ctx, layout, proj, refTick, active)
+  drawPianoKeys(ctx, layout, proj, soundingPitches(pieceNotes, playTick))
 
   renderMinimap()
 }
 
-// ── Playback Animation Loop ─────────────────────────────────────────────────
-
 function startPlayLoop() {
   stopPlayLoop()
-  function frame() {
-    render()
-    if (props.isPlaying) {
-      playRafId = requestAnimationFrame(frame)
-    }
+  function frame(time: number) {
+    if (props.currentTick > 0) lastPlayTick = props.currentTick
+    renderScene(time, scrubTick === null)
+    if (props.isPlaying) playRafId = requestAnimationFrame(frame)
   }
-  frame()
+  frame(performance.now())
 }
 
 function stopPlayLoop() {
@@ -241,40 +289,10 @@ function stopPlayLoop() {
   }
 }
 
-// ── Paused Render Loop (notes + subtle waves) ───────────────────────────────
-
-let pausedRafId: number | null = null
-
-/** Render paused state: clear notes at reduced opacity + soft wave overlay */
-function renderPaused(time: number) {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return
-
-  const { width, height } = ensureCanvasSize(canvas, ctx, mainCache)
-  clearBackground(ctx, width, height)
-
-  const built = buildLayout(width, height, lastPlayTick)
-  if (!built) return
-  const { layout, notes, events } = built
-  const proj = createProjection(layout)
-
-  drawBackgroundLanes(ctx, layout, proj)
-  drawBarGrid(ctx, layout, proj, events)
-  drawNotes(ctx, notes, layout, proj, 0.25)
-  drawWaveOverlay(ctx, width, height, time)
-  drawPlayhead(ctx, layout, proj, lastPlayTick, false)
-  drawPianoKeys(ctx, layout, proj)
-
-  renderMinimap()
-}
-
 function startPausedLoop() {
   stopPausedLoop()
   function frame(time: number) {
-    renderPaused(time)
+    renderScene(time, false)
     pausedRafId = requestAnimationFrame(frame)
   }
   pausedRafId = requestAnimationFrame(frame)
@@ -287,21 +305,25 @@ function stopPausedLoop() {
   }
 }
 
-// ── Minimap texture ──────────────────────────────────────────────────────────
+// ── Piece data ───────────────────────────────────────────────────────────────
 
-/** Rebuild the minimap density texture at the minimap's current draw width. */
 function rebuildMinimapTexture(data: EventData) {
   const canvas = minimapRef.value
   if (!canvas) return
-  const rect = canvas.getBoundingClientRect()
-  const drawWidth = rect.width - PIANO_KEY_WIDTH
-  const texture = buildMinimapTexture(data, drawWidth, MINIMAP_HEIGHT)
+  const drawWidth = canvas.getBoundingClientRect().width - PIANO_KEY_WIDTH
+  const texture = buildMinimapTexture(data, drawWidth, MINIMAP_TEXTURE_HEIGHT)
   if (texture) minimapTexture = texture
+}
+
+function loadPiece(data: EventData) {
+  pieceNotes = collectAllNotes(data)
+  piecePitch = pitchRange(pieceNotes, SEMITONE_PADDING)
+  revealStart = performance.now()
+  rebuildMinimapTexture(data)
 }
 
 // ── Watchers ─────────────────────────────────────────────────────────────────
 
-// Watch isPlaying to start/stop playback animation
 watch(
   () => props.isPlaying,
   playing => {
@@ -311,23 +333,17 @@ watch(
       startPlayLoop()
     } else {
       stopPlayLoop()
-      if (props.eventData) {
-        startPausedLoop()
-      } else {
-        startIdleLoop()
-      }
+      if (props.eventData) startPausedLoop()
+      else startIdleLoop()
     }
   },
 )
 
-// Watch eventData changes — rebuild minimap texture
 watch(
   () => props.eventData,
   data => {
     if (data) {
-      // Rebuild minimap texture when new data arrives
-      rebuildMinimapTexture(data)
-
+      loadPiece(data)
       if (!props.isPlaying) {
         stopIdleLoop()
         startPausedLoop()
@@ -335,67 +351,64 @@ watch(
     } else {
       lastPlayTick = 0
       minimapTexture = null
+      pieceNotes = []
+      lastFrame = null
       stopPausedLoop()
       stopPlayLoop()
       startIdleLoop()
     }
   },
-  { deep: true },
 )
 
 onMounted(() => {
   const canvas = canvasRef.value
   if (!canvas) return
+  reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  if (props.isPlaying) {
-    startPlayLoop()
-  } else if (props.eventData) {
-    // Build minimap texture if we already have data
-    rebuildMinimapTexture(props.eventData)
-    startPausedLoop()
-  } else {
-    startIdleLoop()
-  }
+  if (props.eventData) loadPiece(props.eventData)
+  if (props.isPlaying) startPlayLoop()
+  else if (props.eventData) startPausedLoop()
+  else startIdleLoop()
 
-  // Observe container resize
   resizeObserver = new ResizeObserver(() => {
     mainCache.width = 0
     mainCache.height = 0
     mmCache.width = 0
     mmCache.height = 0
-
-    // Rebuild minimap texture at new width
-    if (props.eventData) {
-      rebuildMinimapTexture(props.eventData)
-    }
+    if (props.eventData) rebuildMinimapTexture(props.eventData)
   })
-  if (canvas.parentElement) {
-    resizeObserver.observe(canvas.parentElement)
-  }
+  if (canvas.parentElement) resizeObserver.observe(canvas.parentElement)
 })
 
 onUnmounted(() => {
   stopPlayLoop()
   stopPausedLoop()
   stopIdleLoop()
-  if (resizeObserver) {
-    resizeObserver.disconnect()
-    resizeObserver = null
-  }
-  // Clean up drag listeners
-  window.removeEventListener('mousemove', handleMinimapMouseMove)
-  window.removeEventListener('mouseup', handleMinimapMouseUp)
+  resizeObserver?.disconnect()
+  resizeObserver = null
 })
 </script>
 
 <template>
   <div class="piano-roll">
-    <canvas ref="canvasRef" class="piano-roll__main"></canvas>
+    <canvas
+      ref="canvasRef"
+      class="piano-roll__main"
+      :class="{ 'piano-roll__main--seekable': eventData }"
+      @pointermove="handleMainPointerMove"
+      @pointerleave="handleMainPointerLeave"
+      @click="handleMainClick"
+    ></canvas>
     <canvas
       v-show="eventData"
       ref="minimapRef"
       class="piano-roll__minimap"
-      @mousedown="handleMinimapMouseDown"
+      :style="{ height: `${MINIMAP_HEIGHT}px` }"
+      @pointerdown="handleMinimapPointerDown"
+      @pointermove="handleMinimapPointerMove"
+      @pointerup="handleMinimapPointerUp"
+      @pointercancel="handleMinimapPointerUp"
+      @pointerleave="handleMinimapPointerLeave"
     ></canvas>
   </div>
 </template>
@@ -418,16 +431,15 @@ onUnmounted(() => {
   min-height: 0;
 }
 
+.piano-roll__main--seekable {
+  cursor: pointer;
+}
+
 .piano-roll__minimap {
   display: block;
   width: 100%;
-  height: 22px;
   flex-shrink: 0;
-  cursor: pointer;
-  border-top: 1px solid rgba(100, 120, 170, 0.1);
-}
-
-.piano-roll__minimap:hover {
-  background: rgba(100, 120, 170, 0.02);
+  cursor: ew-resize;
+  touch-action: none;
 }
 </style>

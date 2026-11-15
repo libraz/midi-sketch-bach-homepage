@@ -25,7 +25,7 @@ export function drawIdleTracery(
   const vanishY = height + 20 // slightly below bottom edge
   for (let i = 0; i < ribCount; i++) {
     const angle = -0.55 + (i / (ribCount - 1)) * 1.1 // spread range in radians
-    const breath = 0.035 + Math.sin(t * 0.2 + i * 0.9) * 0.022
+    const breath = 0.055 + Math.sin(t * 0.2 + i * 0.9) * 0.03
     ctx.strokeStyle = `rgba(140, 155, 190, ${breath})`
     ctx.lineWidth = 0.7
     ctx.beginPath()
@@ -47,7 +47,7 @@ export function drawIdleTracery(
     const baseArchH = height * 0.42
     const breathAmp = Math.sin(t * 0.3 + i * 1.6) * 0.06
     const archH = baseArchH * (1 + breathAmp)
-    const alpha = 0.1 + Math.sin(t * 0.35 + i * 1.3) * 0.045
+    const alpha = 0.17 + Math.sin(t * 0.35 + i * 1.3) * 0.06
 
     // Main arch stroke
     ctx.strokeStyle = `rgba(${v.r}, ${v.g}, ${v.b}, ${alpha})`
@@ -73,7 +73,7 @@ export function drawIdleTracery(
   const segments = 12
 
   // Outer ring
-  const ringBreath = 0.05 + Math.sin(t * 0.2) * 0.018
+  const ringBreath = 0.085 + Math.sin(t * 0.2) * 0.025
   ctx.strokeStyle = `rgba(140, 155, 190, ${ringBreath})`
   ctx.lineWidth = 0.8
   ctx.beginPath()
@@ -86,7 +86,7 @@ export function drawIdleTracery(
     const nextAngle = (Math.PI * 2 * (i + 1)) / segments - Math.PI / 2
 
     // Tracery spoke
-    const spokeBreath = 0.045 + Math.sin(t * 0.25 + i * 0.5) * 0.02
+    const spokeBreath = 0.07 + Math.sin(t * 0.25 + i * 0.5) * 0.025
     ctx.strokeStyle = `rgba(140, 155, 190, ${spokeBreath})`
     ctx.lineWidth = 0.6
     ctx.beginPath()
@@ -96,7 +96,7 @@ export function drawIdleTracery(
 
     // Stained-glass wedge fill — cycling through voice colors
     const v = GOTHIC_VOICES[i % 4]
-    const fillBreath = 0.028 + Math.sin(t * 0.2 + i * 0.7) * 0.013
+    const fillBreath = 0.045 + Math.sin(t * 0.2 + i * 0.7) * 0.018
     ctx.fillStyle = `rgba(${v.r}, ${v.g}, ${v.b}, ${fillBreath})`
     ctx.beginPath()
     ctx.moveTo(roseCx, roseCy)
@@ -114,7 +114,7 @@ export function drawIdleTracery(
 
   // Center glow — multi-colored (sapphire + amber blend)
   const glow = ctx.createRadialGradient(roseCx, roseCy, 0, roseCx, roseCy, roseR * 1.5)
-  glow.addColorStop(0, `rgba(58, 91, 160, ${0.035 + Math.sin(t * 0.2) * 0.012})`)
+  glow.addColorStop(0, `rgba(58, 91, 160, ${0.06 + Math.sin(t * 0.2) * 0.015})`)
   glow.addColorStop(0.5, `rgba(195, 155, 55, ${0.014 + Math.sin(t * 0.25 + 1) * 0.006})`)
   glow.addColorStop(1, 'transparent')
   ctx.fillStyle = glow
@@ -154,4 +154,25 @@ export function drawWaveOverlay(
     }
     ctx.stroke()
   }
+}
+
+/** The "quill" at the leading edge of the note reveal: a gold hairline that fades as it lands. */
+export function drawRevealFront(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  height: number,
+  progress: number,
+) {
+  const alpha = 0.55 * (1 - progress)
+  const glow = ctx.createLinearGradient(x - 24, 0, x, 0)
+  glow.addColorStop(0, 'rgba(212, 166, 62, 0)')
+  glow.addColorStop(1, `rgba(212, 166, 62, ${alpha * 0.35})`)
+  ctx.fillStyle = glow
+  ctx.fillRect(x - 24, 0, 24, height)
+  ctx.strokeStyle = `rgba(246, 236, 214, ${alpha})`
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.moveTo(x, 0)
+  ctx.lineTo(x, height)
+  ctx.stroke()
 }
