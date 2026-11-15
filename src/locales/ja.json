@@ -21,6 +21,9 @@
     "settings": "設定",
     "showSettings": "設定を表示",
     "hideSettings": "設定を非表示",
+    "pieceTitle": "{form} {key}",
+    "bars": "{n} 小節",
+    "seedLabel": "シード {seed}",
     "feedbackCta": "音楽的な問題を発見しましたか？ GitHub Issues で報告する"
   },
   "form": {
@@ -80,6 +83,7 @@
     "voice5": "第5声"
   },
   "footer": {
+    "sdg": "Soli Deo Gloria（ただ神にのみ栄光を）— バッハが自筆譜の末尾に記した献辞",
     "docs": "ドキュメント",
     "github": "GitHub"
   }

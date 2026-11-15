@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { FORM_CATEGORIES, type FormCategory } from '@/data/bachDemoOptions'
 import { type FormPreset, getFormsByCategory } from '@/data/formPresets'
 
@@ -14,10 +14,32 @@ const emit = defineEmits<{
   select: [formId: number]
 }>()
 
+const activeIndex = computed(() => FORM_CATEGORIES.findIndex(c => c.id === props.activeCategory))
 const filteredForms = computed<FormPreset[]>(() => getFormsByCategory(props.activeCategory))
 const formCardsRef = ref<HTMLElement | null>(null)
 
 let scrollRafId: number | null = null
+
+/** Which edges still hide cards; drives the edge fades. */
+const overflowStart = ref(false)
+const overflowEnd = ref(false)
+
+function updateOverflow() {
+  const el = formCardsRef.value
+  if (!el) return
+  overflowStart.value = el.scrollLeft > 1
+  overflowEnd.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
+}
+
+let overflowObserver: ResizeObserver | null = null
+
+onMounted(() => {
+  updateOverflow()
+  if (formCardsRef.value) {
+    overflowObserver = new ResizeObserver(updateOverflow)
+    overflowObserver.observe(formCardsRef.value)
+  }
+})
 
 function scrollToSelected() {
   const container = formCardsRef.value
@@ -61,11 +83,15 @@ function scrollToSelected() {
 watch(
   () => [props.activeCategory, props.selectedForm],
   () => {
-    nextTick().then(() => scrollToSelected())
+    nextTick().then(() => {
+      updateOverflow()
+      scrollToSelected()
+    })
   },
 )
 
 onUnmounted(() => {
+  overflowObserver?.disconnect()
   if (scrollRafId !== null) {
     cancelAnimationFrame(scrollRafId)
   }
@@ -74,23 +100,37 @@ onUnmounted(() => {
 
 <template>
   <section class="bach-demo__forms">
-    <div class="category-tabs">
+    <div
+      class="category-tabs"
+      role="tablist"
+      :style="{ '--n': FORM_CATEGORIES.length, '--i': activeIndex }"
+    >
+      <span class="category-tabs__indicator" aria-hidden="true"></span>
       <button
         v-for="cat in FORM_CATEGORIES"
         :key="cat.id"
         class="category-tab"
         :class="{ 'category-tab--active': activeCategory === cat.id }"
+        role="tab"
+        :aria-selected="activeCategory === cat.id"
         @click="emit('update:activeCategory', cat.id)"
       >
         {{ t(cat.labelKey) }}
       </button>
     </div>
-    <div ref="formCardsRef" class="form-cards">
+    <div
+      ref="formCardsRef"
+      class="form-cards"
+      :class="{ 'form-cards--fade-start': overflowStart, 'form-cards--fade-end': overflowEnd }"
+      @scroll.passive="updateOverflow"
+    >
       <button
-        v-for="form in filteredForms"
+        v-for="(form, index) in filteredForms"
         :key="form.id"
         class="form-card"
         :class="{ 'form-card--selected': selectedForm === form.id }"
+        :style="{ '--i': index }"
+        :aria-pressed="selectedForm === form.id"
         @click="emit('select', form.id)"
       >
         <span class="form-card__name">{{ t(form.displayKey) }}</span>
@@ -107,14 +147,32 @@ onUnmounted(() => {
 }
 
 .category-tabs {
+  position: relative;
   display: flex;
   gap: 0.25rem;
   margin-bottom: 0.75rem;
   padding: 0 0.25rem;
 }
 
+/* Equal-width tabs let one gilt plate slide between them */
+.category-tabs__indicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0.25rem;
+  width: calc((100% - 0.5rem - (var(--n) - 1) * 0.25rem) / var(--n));
+  border: 1px solid rgba(212, 166, 62, 0.3);
+  border-radius: 6px;
+  background: rgba(212, 166, 62, 0.07);
+  box-shadow: 0 0 18px rgba(212, 166, 62, 0.06);
+  transform: translateX(calc(var(--i) * (100% + 0.25rem)));
+  transition: transform 0.42s cubic-bezier(0.34, 1.25, 0.64, 1);
+  pointer-events: none;
+}
+
 .category-tab {
-  flex: 1;
+  position: relative;
+  flex: 1 1 0;
   padding: 0.55rem 1rem;
   border: 1px solid rgba(100, 120, 170, 0.1);
   border-radius: 6px;
@@ -124,6 +182,7 @@ onUnmounted(() => {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.08em;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
   text-align: center;
@@ -134,10 +193,17 @@ onUnmounted(() => {
   color: rgba(228, 224, 218, 0.6);
 }
 
-.category-tab--active {
-  background: rgba(212, 166, 62, 0.06);
-  border-color: rgba(212, 166, 62, 0.28);
+.category-tab--active,
+.category-tab--active:hover {
+  background: transparent;
+  border-color: transparent;
   color: #D4B86A;
+}
+
+.category-tab:focus-visible,
+.form-card:focus-visible {
+  outline: 1.5px solid rgba(224, 196, 120, 0.8);
+  outline-offset: 2px;
 }
 
 .form-cards {
@@ -148,7 +214,19 @@ onUnmounted(() => {
   scrollbar-width: thin;
   scrollbar-color: rgba(100, 120, 170, 0.12) transparent;
   -webkit-overflow-scrolling: touch;
+  --fade-start: 0px;
+  --fade-end: 0px;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent 100%
+  );
 }
+
+.form-cards--fade-start { --fade-start: 36px; }
+.form-cards--fade-end { --fade-end: 36px; }
 
 .form-cards::-webkit-scrollbar {
   height: 3px;
@@ -177,6 +255,18 @@ onUnmounted(() => {
   text-align: center;
   transition: all 0.25s ease;
   overflow: hidden;
+  animation: card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.form-card:active {
+  transform: scale(0.97);
+  transition-duration: 0.08s;
 }
 
 .form-card::before {
@@ -253,7 +343,23 @@ onUnmounted(() => {
   line-height: 1.35;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .form-card {
+    animation: none;
+  }
+
+  .category-tabs__indicator {
+    transition: none;
+  }
+}
+
 @media (max-width: 768px) {
+  .category-tab {
+    padding: 0.55rem 0.4rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+  }
+
   .form-card {
     flex: 0 0 110px;
   }
@@ -264,6 +370,12 @@ onUnmounted(() => {
 
   .form-card__desc {
     display: none;
+  }
+
+  .form-card__bwv {
+    font-size: 0.52rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
   }
 }
 </style>

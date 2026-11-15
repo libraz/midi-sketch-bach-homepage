@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { SCALE_OPTIONS } from '@/data/bachDemoOptions'
 import type { BachStoreConfig } from '@/stores/useBachStore'
 import { KEY_NAMES } from '@/utils/midiUtils'
 
-defineProps<{
+const props = defineProps<{
   characterOptions: Array<{ id: number; label: string }>
   instrumentOptions: Array<{ id: number; labelKey: string; disabled: boolean }>
   config: BachStoreConfig
@@ -19,11 +20,26 @@ const emit = defineEmits<{
 function readNumber(event: Event): number {
   return Number((event.target as HTMLInputElement).value)
 }
+
+const BPM_MIN = 40
+const BPM_MAX = 200
+
+/** Once the panel has finished opening, bring it fully into view. */
+const panelRef = ref<HTMLElement | null>(null)
+function handleCollapseEnd(e: TransitionEvent) {
+  if (e.target !== e.currentTarget || !props.show) return
+  panelRef.value?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+}
 </script>
 
 <template>
   <section class="bach-demo__settings">
-    <button class="settings-toggle" @click="emit('update:show', !show)">
+    <button
+      class="settings-toggle"
+      :class="{ 'settings-toggle--open': show }"
+      :aria-expanded="show"
+      @click="emit('update:show', !show)"
+    >
       {{ show ? t('demo.hideSettings') : t('demo.showSettings') }}
       <svg
         class="settings-toggle__chevron"
@@ -37,8 +53,14 @@ function readNumber(event: Event): number {
       </svg>
     </button>
 
-    <Transition name="panel-slide">
-      <div v-if="show" class="settings-panel">
+    <div
+      class="settings-collapse"
+      :class="{ 'settings-collapse--open': show }"
+      :inert="!show"
+      @transitionend="handleCollapseEnd"
+    >
+      <div class="settings-collapse__inner">
+      <div ref="panelRef" class="settings-panel">
         <div class="settings-group">
           <label class="settings-label">{{ t('config.key') }}</label>
           <div class="key-buttons">
@@ -106,8 +128,9 @@ function readNumber(event: Event): number {
             type="range"
             class="settings-slider"
             :value="config.bpm"
-            min="40"
-            max="200"
+            :min="BPM_MIN"
+            :max="BPM_MAX"
+            :style="{ '--fill': `${((config.bpm - BPM_MIN) / (BPM_MAX - BPM_MIN)) * 100}%` }"
             step="1"
             @input="config.bpm = readNumber($event)"
           />
@@ -142,7 +165,8 @@ function readNumber(event: Event): number {
           </div>
         </div>
       </div>
-    </Transition>
+      </div>
+    </div>
   </section>
 </template>
 
@@ -186,8 +210,48 @@ function readNumber(event: Event): number {
   transform: rotate(180deg);
 }
 
+.settings-toggle--open {
+  color: rgba(228, 224, 218, 0.7);
+  border-color: rgba(100, 120, 170, 0.2);
+}
+
+/* Height animates through grid rows so the content below glides instead of jumping */
+.settings-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+.settings-collapse--open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.settings-collapse__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.settings-toggle:focus-visible,
+.key-btn:focus-visible,
+.seg__btn:focus-visible,
+.seed-random-btn:focus-visible,
+.settings-slider:focus-visible {
+  outline: 1.5px solid rgba(224, 196, 120, 0.8);
+  outline-offset: 2px;
+}
+
+.key-btn:active:not(.key-btn--selected),
+.seg__btn:active:not(:disabled):not(.seg__btn--active),
+.seed-random-btn:active,
+.settings-toggle:active {
+  transform: scale(0.97);
+}
+
 .settings-panel {
   margin-top: 0.6rem;
+  box-sizing: border-box;
   padding: 1.2rem 1.4rem;
   border: 1px solid rgba(100, 120, 170, 0.1);
   border-radius: 6px;
@@ -349,10 +413,15 @@ function readNumber(event: Event): number {
   height: 3px;
   appearance: none;
   -webkit-appearance: none;
-  background: rgba(100, 120, 170, 0.12);
+  background: linear-gradient(
+    to right,
+    rgba(212, 166, 62, 0.55) var(--fill, 0%),
+    rgba(100, 120, 170, 0.14) var(--fill, 0%)
+  );
   border-radius: 2px;
   outline: none;
   margin-top: 4px;
+  cursor: pointer;
 }
 
 .settings-slider::-webkit-slider-thumb {
@@ -363,11 +432,16 @@ function readNumber(event: Event): number {
   background: #C0A45C;
   border: 2px solid #08080E;
   cursor: pointer;
-  transition: box-shadow 0.2s ease;
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
 }
 
 .settings-slider::-webkit-slider-thumb:hover {
   box-shadow: 0 0 8px rgba(212, 166, 62, 0.35);
+}
+
+.settings-slider:active::-webkit-slider-thumb {
+  transform: scale(1.25);
+  box-shadow: 0 0 12px rgba(212, 166, 62, 0.5);
 }
 
 .settings-slider::-moz-range-thumb {
@@ -408,18 +482,10 @@ function readNumber(event: Event): number {
   border-color: rgba(100, 120, 170, 0.3);
 }
 
-.panel-slide-enter-active {
-  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.panel-slide-leave-active {
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.panel-slide-enter-from,
-.panel-slide-leave-to {
-  opacity: 0;
-  transform: translateY(-8px);
+@media (prefers-reduced-motion: reduce) {
+  .settings-collapse {
+    transition: none;
+  }
 }
 
 @media (max-width: 768px) {

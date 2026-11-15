@@ -21,6 +21,9 @@
     "settings": "Settings",
     "showSettings": "Show Settings",
     "hideSettings": "Hide Settings",
+    "pieceTitle": "{form} in {key}",
+    "bars": "{n} bars",
+    "seedLabel": "Seed {seed}",
     "feedbackCta": "Noticed a musical issue? File it on GitHub Issues"
   },
   "form": {
@@ -80,6 +83,7 @@
     "voice5": "Voice 5"
   },
   "footer": {
+    "sdg": "Soli Deo Gloria — “to God alone the glory”, the inscription Bach wrote at the end of his scores",
     "docs": "Docs",
     "github": "GitHub"
   }

@@ -95,6 +95,7 @@ const otherLocales = computed(() =>
 
     <!-- Minimal Footer -->
     <footer class="demo-page__footer">
+      <p class="demo-page__sdg" :title="t('footer.sdg')">S<span>·</span>D<span>·</span>G<span>·</span></p>
       <div class="demo-page__footer-links">
         <a
           href="https://github.com/libraz/midi-sketch-bach"
@@ -306,11 +307,10 @@ const otherLocales = computed(() =>
 
 /* ── Alpha Banner — illuminated manuscript ribbon ────────────────────── */
 
+/* Sticky, not fixed: it takes its own row so it never covers the title on short viewports */
 .alpha-banner {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
   z-index: 10;
   background: linear-gradient(180deg, #1E1A14 0%, #16130E 100%);
   border-bottom: 1px solid rgba(212, 166, 62, 0.25);
@@ -432,6 +432,27 @@ const otherLocales = computed(() =>
 }
 
 /* Footer */
+.demo-page__sdg {
+  margin: 0 0 0.35rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.95rem;
+  font-style: italic;
+  letter-spacing: 0.18em;
+  color: rgba(212, 166, 62, 0.42);
+  cursor: help;
+  user-select: none;
+  transition: color 0.4s ease;
+}
+
+.demo-page__sdg span {
+  margin: 0 0.05em;
+  opacity: 0.7;
+}
+
+.demo-page__sdg:hover {
+  color: rgba(212, 166, 62, 0.75);
+}
+
 .demo-page__footer {
   position: relative;
   z-index: 2;
@@ -444,9 +465,10 @@ const otherLocales = computed(() =>
 
 .demo-page__footer-links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.25rem 0.5rem;
 }
 
 .demo-page__footer-version {
@@ -465,7 +487,8 @@ const otherLocales = computed(() =>
   font-weight: 500;
   letter-spacing: 0.03em;
   border-radius: 6px;
-  transition: all 0.2s ease;
+  white-space: nowrap;
+  transition: color 0.2s ease, background 0.2s ease;
 }
 
 .demo-page__link:hover {
@@ -506,6 +529,19 @@ const otherLocales = computed(() =>
   display: none !important;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .demo-page__wave,
+  .demo-page__orb {
+    animation: none;
+  }
+}
+
+.demo-page__link:focus-visible,
+.alpha-banner__dismiss:focus-visible {
+  outline: 1.5px solid rgba(224, 196, 120, 0.8);
+  outline-offset: 2px;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .alpha-banner__inner {
@@ -539,7 +575,11 @@ const otherLocales = computed(() =>
 
   .demo-page__link {
     font-size: 0.72rem;
-    padding: 0.3rem 0.5rem;
+    padding: 0.3rem 0.4rem;
+  }
+
+  .demo-page__footer-links {
+    gap: 0.15rem 0.3rem;
   }
 }
 </style>

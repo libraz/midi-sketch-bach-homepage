@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BaroqueFlourish from './BaroqueFlourish.vue'
+
 defineProps<{
   title: string
   subtitle: string
@@ -8,11 +10,7 @@ defineProps<{
 
 <template>
   <header class="bach-demo__header">
-    <div class="header-ornament">
-      <span class="header-ornament__line"></span>
-      <span class="header-ornament__trefoil"></span>
-      <span class="header-ornament__line"></span>
-    </div>
+    <BaroqueFlourish class="header-ornament" />
     <h1 class="bach-demo__title">{{ title }}</h1>
     <p class="bach-demo__subtitle">{{ subtitle }}</p>
     <p v-if="notice" class="bach-demo__notice">{{ notice }}</p>
@@ -29,15 +27,13 @@ defineProps<{
   gap: 0.5rem;
 }
 
-/* Staggered entrance — ornament draws first, then title, subtitle, notice */
-.header-ornament,
+/* Staggered entrance — the headpiece unfurls on its own, then title, subtitle, notice */
 .bach-demo__title,
 .bach-demo__subtitle,
 .bach-demo__notice {
   animation: header-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.header-ornament { animation-delay: 0.05s; }
 .bach-demo__title { animation-delay: 0.15s; }
 .bach-demo__subtitle { animation-delay: 0.3s; }
 .bach-demo__notice { animation-delay: 0.42s; }
@@ -54,65 +50,7 @@ defineProps<{
 }
 
 .header-ornament {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 0.3rem;
-}
-
-.header-ornament__line {
-  transform-origin: center;
-  animation: ornament-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
-}
-
-@keyframes ornament-draw {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-.header-ornament__line {
-  width: 36px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(100, 120, 170, 0.3));
-}
-
-.header-ornament__line:last-child {
-  background: linear-gradient(90deg, rgba(100, 120, 170, 0.3), transparent);
-}
-
-.header-ornament__trefoil {
-  position: relative;
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  animation: breathe-trefoil 5s ease-in-out infinite;
-}
-
-.header-ornament__trefoil::before,
-.header-ornament__trefoil::after {
-  content: '';
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: 1px solid rgba(100, 120, 170, 0.5);
-}
-
-.header-ornament__trefoil::before {
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.header-ornament__trefoil::after {
-  bottom: 0;
-  left: 0;
-  box-shadow: 8px 0 0 -1px rgba(7, 8, 13, 0), 8px 0 0 0 rgba(100, 120, 170, 0.5);
-}
-
-@keyframes breathe-trefoil {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
+  margin-bottom: 0.15rem;
 }
 
 .bach-demo__title {
@@ -161,8 +99,5 @@ defineProps<{
     font-size: 0.6rem;
   }
 
-  .header-ornament__line {
-    width: 24px;
-  }
 }
 </style>

@@ -1,11 +1,16 @@
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, type Ref, ref, watch } from 'vue'
 import { useBachGeneration } from '@/composables/useBachGeneration'
 import { useBachPlayer } from '@/composables/useBachPlayer'
 import { type FormCategory, INSTRUMENT_NAMES, INSTRUMENT_OPTIONS } from '@/data/bachDemoOptions'
 import { getFormPreset } from '@/data/formPresets'
 import { useBachStore } from '@/stores/useBachStore'
+import { formatKeyName } from '@/utils/keyName'
+import { barTicks, timeSignatureAtTick, totalBars } from '@/utils/tempoMap'
 
-export function useBachDemoController(t: (key: string) => string) {
+export function useBachDemoController(
+  t: (key: string, params?: Record<string, string>) => string,
+  locale: Ref<string>,
+) {
   const generation = useBachGeneration()
   const player = useBachPlayer()
   const store = useBachStore()
@@ -24,11 +29,34 @@ export function useBachDemoController(t: (key: string) => string) {
     return t('demo.play')
   })
 
+  /** Title of the generated piece: localized form name plus key, e.g. "Fugue in C major". */
+  const pieceTitle = computed(() => {
+    const data = store.eventData.value
+    const formId = store.lastGenConfig.value?.form
+    if (!data || formId === undefined) return ''
+    const preset = getFormPreset(formId)
+    const form = preset ? t(preset.displayKey) : data.form
+    return t('demo.pieceTitle', { form, key: formatKeyName(data.key, locale.value) })
+  })
+
+  /** Bar count, tempo and seed of the generated piece; the seed reproduces it. */
+  const pieceMeta = computed(() => {
+    const data = store.eventData.value
+    if (!data) return []
+    return [
+      t('demo.bars', { n: String(totalBars(data, data.total_ticks || 1)) }),
+      `${data.bpm} BPM`,
+      t('demo.seedLabel', { seed: String(data.seed) }),
+    ]
+  })
+
   /**
    * The engine rejects an instrument or subject character the form was not
    * written for, so both pickers offer only what the current form accepts.
    */
   const characterOptions = computed(() => {
+    // The WASM module is not reactive; reading isLoading re-evaluates this once it is ready.
+    if (isLoading.value) return []
     const excluded = new Set(getFormPreset(store.config.form)?.excludedCharacters ?? [])
     const chars = generation.getCharacters()
     return chars
@@ -72,7 +100,30 @@ export function useBachDemoController(t: (key: string) => string) {
     },
   )
 
+  /** Space play/pause, ←/→ one bar, Home to the top — skipped while a control owns the key. */
+  function handleKeydown(e: KeyboardEvent) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
+    const target = e.target as HTMLElement | null
+    if (target?.closest('input, textarea, select, button, a, [contenteditable]')) return
+
+    const data = store.eventData.value
+    if (e.key === ' ') {
+      e.preventDefault()
+      handlePlay()
+    } else if (e.key === 'Home' && data) {
+      e.preventDefault()
+      handleRestart()
+    } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && data) {
+      e.preventDefault()
+      const tick = player.currentTick.value
+      const { perBar } = barTicks(timeSignatureAtTick(tick, data))
+      const target = tick + (e.key === 'ArrowRight' ? perBar : -perBar)
+      handleSeek(Math.max(0, Math.min(target, data.total_ticks - 1)))
+    }
+  }
+
   onMounted(() => {
+    window.addEventListener('keydown', handleKeydown)
     const initWasm = async () => {
       try {
         await generation.initialize()
@@ -95,6 +146,7 @@ export function useBachDemoController(t: (key: string) => string) {
   })
 
   onUnmounted(() => {
+    window.removeEventListener('keydown', handleKeydown)
     player.stop()
     store.setGenerated(false)
     store.setEventData(null)
@@ -222,6 +274,7 @@ export function useBachDemoController(t: (key: string) => string) {
   return {
     activeCategory,
     characterOptions,
+    configDirty,
     generation,
     handleDownload,
     handlePlay,
@@ -232,6 +285,8 @@ export function useBachDemoController(t: (key: string) => string) {
     instrumentOptions,
     isLoading,
     isRegenerating,
+    pieceMeta,
+    pieceTitle,
     player,
     playLabel,
     selectForm,

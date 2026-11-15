@@ -27,10 +27,10 @@ export interface BachStoreConfig {
 }
 
 const DEFAULT_CONFIG: BachStoreConfig = {
-  form: 0, // Fugue
+  form: 5, // Passacaglia
   key: 0, // C
   isMinor: false, // C major
-  bpm: 85,
+  bpm: 76, // the passacaglia preset's default tempo
   seed: 0,
   character: 0,
   instrument: 0, // Organ
@@ -40,7 +40,6 @@ const DEFAULT_CONFIG: BachStoreConfig = {
 const config = reactive<BachStoreConfig>({ ...DEFAULT_CONFIG })
 const isGenerated = ref(false)
 const eventData = ref<EventData | null>(null)
-const description = ref('')
 
 // Snapshot of config at last generation (seed excluded — seed=0 is "random")
 const lastGenConfig = ref<Omit<BachStoreConfig, 'seed'> | null>(null)
@@ -77,11 +76,6 @@ export function useBachStore() {
 
   function setEventData(data: EventData | null) {
     eventData.value = data
-    if (data) {
-      description.value = data.description || ''
-    } else {
-      description.value = ''
-    }
   }
 
   function toBachConfig(overrideSeed?: number): BachConfig {
@@ -119,7 +113,6 @@ export function useBachStore() {
     config,
     isGenerated,
     eventData,
-    description,
     lastGenConfig,
     resetConfig,
     setGenerated,

@@ -7,8 +7,8 @@ import DemoStage from './bach-demo/DemoStage.vue'
 import FormSelector from './bach-demo/FormSelector.vue'
 import OrnamentalDivider from './bach-demo/OrnamentalDivider.vue'
 
-const { t } = useI18n()
-const demo = useBachDemoController(t)
+const { t, locale } = useI18n()
+const demo = useBachDemoController(t, locale)
 
 function randomizeSeed() {
   demo.store.config.seed = 0
@@ -32,6 +32,7 @@ function randomizeSeed() {
       :isGenerated="demo.store.isGenerated.value"
       :isLoading="demo.isLoading.value"
       :isGenerating="demo.generation.isGenerating.value"
+      :isDirty="demo.configDirty.value"
       :isRegenerating="demo.isRegenerating.value"
       :playLabel="demo.playLabel.value"
       :labels="{
@@ -50,9 +51,19 @@ function randomizeSeed() {
       @download="demo.handleDownload"
     />
 
-    <p v-if="demo.store.description.value" class="bach-demo__description">
-      {{ demo.store.description.value }}
-    </p>
+    <div class="bach-demo__caption" aria-live="polite">
+      <Transition name="caption-fade" mode="out-in">
+        <div v-if="demo.pieceTitle.value" :key="demo.pieceMeta.value.join()" class="caption">
+          <p class="caption__title">{{ demo.pieceTitle.value }}</p>
+          <p class="caption__meta">
+            <template v-for="(item, i) in demo.pieceMeta.value" :key="i">
+              <span v-if="i > 0" class="caption__sep" aria-hidden="true"></span>
+              <span>{{ item }}</span>
+            </template>
+          </p>
+        </div>
+      </Transition>
+    </div>
 
     <OrnamentalDivider />
 
@@ -109,16 +120,65 @@ function randomizeSeed() {
   }
 }
 
-.bach-demo__description {
+/* Reserved before generation so the selector below never jumps when the caption appears */
+.bach-demo__caption {
   width: 100%;
-  margin: 0;
+  min-height: 3.1rem;
+  margin-top: -0.1rem;
+  display: flex;
+  justify-content: center;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
   padding: 0 1rem;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1rem;
-  color: rgba(228, 224, 218, 0.5);
-  line-height: 1.6;
   text-align: center;
-  font-style: italic;
+}
+
+.caption__title {
+  margin: 0;
+  font-family: 'Cormorant Garamond', 'Noto Serif JP', Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  color: #E4E0DA;
+}
+
+.caption__meta {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  color: rgba(160, 176, 208, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.caption__sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(212, 166, 62, 0.45);
+}
+
+.caption-fade-enter-active,
+.caption-fade-leave-active {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.caption-fade-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.caption-fade-leave-to {
+  opacity: 0;
 }
 
 @media (max-width: 768px) {
