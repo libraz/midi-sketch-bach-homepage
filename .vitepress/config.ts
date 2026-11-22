@@ -314,6 +314,11 @@ export default defineConfig({
       lang: 'en',
       themeConfig: {
         nav: [
+          {
+            text: 'Counterpoint Course',
+            link: '/docs/counterpoint',
+            activeMatch: '^/docs/(counterpoint|music-primer|validator-rules)',
+          },
           { text: 'Docs', link: '/docs/getting-started' },
           { text: 'GitHub', link: githubUrl },
         ],
@@ -330,6 +335,11 @@ export default defineConfig({
         'バロック音楽理論に基づいたアルゴリズム作曲でバッハスタイルの器楽曲MIDIを生成。フーガ、コラール前奏曲、パッサカリアなどを編集可能なMIDIデータとしてDAWにインポート。',
       themeConfig: {
         nav: [
+          {
+            text: '対位法コース',
+            link: '/ja/docs/counterpoint',
+            activeMatch: '^/ja/docs/(counterpoint|music-primer|validator-rules)',
+          },
           { text: 'ドキュメント', link: '/ja/docs/getting-started' },
           { text: 'GitHub', link: githubUrl },
         ],
