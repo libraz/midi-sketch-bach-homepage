@@ -86,5 +86,12 @@
     "sdg": "Soli Deo Gloria — “to God alone the glory”, the inscription Bach wrote at the end of his scores",
     "docs": "Docs",
     "github": "GitHub"
+  },
+  "contents": {
+    "heading": "Every note has a reason",
+    "start": "Start the course",
+    "rules": "Validator rule reference",
+    "libraryLabel": "Documentation",
+    "nav": "Course"
   }
 }

@@ -86,5 +86,12 @@
     "sdg": "Soli Deo Gloria（ただ神にのみ栄光を）— バッハが自筆譜の末尾に記した献辞",
     "docs": "ドキュメント",
     "github": "GitHub"
+  },
+  "contents": {
+    "heading": "すべての音に、理由がある",
+    "start": "コースを始める",
+    "rules": "検証器ルール一覧",
+    "libraryLabel": "ドキュメント",
+    "nav": "対位法コース"
   }
 }

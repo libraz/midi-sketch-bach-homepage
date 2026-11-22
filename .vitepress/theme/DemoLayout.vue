@@ -2,6 +2,7 @@
 import { useData } from 'vitepress'
 import { computed, ref } from 'vue'
 import BachDemo from '@/components/BachDemo.vue'
+import DocsContents from '@/components/DocsContents.vue'
 import { useI18n } from '@/composables/useI18n'
 import wasmMeta from '@/wasm/meta.json'
 
@@ -90,8 +91,20 @@ const otherLocales = computed(() =>
 
     <!-- Main Demo Area -->
     <main class="demo-page__main">
+      <nav class="demo-page__topnav">
+        <a href="#contents" class="demo-page__link">{{ t('contents.nav') }}</a>
+        <a :href="localePath('/docs/getting-started')" class="demo-page__link">{{ currentLocale.docsLabel }}</a>
+        <a
+          v-for="locale in otherLocales"
+          :key="locale.key"
+          :href="locale.path || '/'"
+          class="demo-page__link demo-page__lang-switch"
+        >{{ locale.shortLabel }}</a>
+      </nav>
       <BachDemo />
     </main>
+
+    <DocsContents class="demo-page__contents" />
 
     <!-- Minimal Footer -->
     <footer class="demo-page__footer">
@@ -431,6 +444,29 @@ const otherLocales = computed(() =>
   min-height: 0;
 }
 
+/* Top navigation — sits in the empty corner beside the headpiece */
+.demo-page__topnav {
+  position: absolute;
+  top: 0.9rem;
+  right: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.demo-page__topnav .demo-page__link {
+  color: var(--demo-text);
+}
+
+.demo-page__topnav .demo-page__link:hover {
+  color: rgba(228, 224, 218, 0.85);
+}
+
+.demo-page__contents {
+  position: relative;
+  z-index: 1;
+}
+
 /* Footer */
 .demo-page__sdg {
   margin: 0 0 0.35rem;
@@ -565,8 +601,14 @@ const otherLocales = computed(() =>
   }
 
   .demo-page__main {
-    padding: 1rem 0.75rem;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.5rem 0.75rem 1rem;
+  }
+
+  .demo-page__topnav {
+    position: static;
+    justify-content: flex-end;
   }
 
   .demo-page__footer {
